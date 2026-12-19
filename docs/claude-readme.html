@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>遊び方としくみ</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="../style.css"></head>
+<body class="fish" data-view="title">
+<main class="doc"><a class="back" href="../claude.html">フィシュキングのページへ</a><h1>フィシュキング</h1>
+<p>魚が、甲板で、なぐり合う。ブラウザで遊べる 3D の魚の格闘ゲームです。</p>
+<p>真顔のリアルな魚 6 種が、船の甲板の上で格闘ゲームの大技を出し合います。釣られた魚が海へ帰るまでのストーリー、友だちと 1 台で遊ぶ 2 人対戦、CPU 戦、釣った魚で戦う勝ち抜き戦があります。</p>
+<p>画面は「魚拓と墨」：和紙・墨・薄墨・朱の 4 色です。船も海も釣り人も墨の濃淡で描き、本物の色をしているのは魚だけです。</p>
+<p>いまのバージョン：<strong>7.1</strong>（タイトル画面の右下にも出ています）</p>
+<p><strong>遊ぶ：</strong> https://kuru2pi.github.io/fishking/</p>
+<h2>流れ</h2>
+<ol>
+<li><strong>タイトル</strong>：次の 6 つから選びます。<ul>
+<li><strong>ストーリー</strong>：「さしみにされたくない」。下のストーリーの節を見てください。</li>
+<li><strong>ふたりで対戦</strong>：1 台のキーボード（またはコントローラー 2 台）で 1 対 1。</li>
+<li><strong>ひとりで対戦</strong>：CPU と 1 対 1。</li>
+<li><strong>釣ってたたかう</strong>：60 秒釣って、釣れた魚でチームを組み、勝ち抜き戦をします。</li>
+<li><strong>きろく</strong>・<strong>せってい</strong></li>
+</ul>
+</li>
+<li><strong>魚えらび</strong>：6 種から選びます。ふたりで対戦では、1P と 2P が同じ画面で同時に選びます。</li>
+<li><strong>対戦</strong>：船の甲板の上で戦います。釣り人がとなりの船から見ています。</li>
+<li><strong>リザルト</strong>：負けた魚がおさしみになり、勝った側の釣り人が食べます。</li>
+</ol>
+<h2>ストーリー「さしみにされたくない」</h2>
+<p>釣り上げられた 6 匹に、親方が言います。「負けたやつから、食おう。」「残った一匹は、逃がしてやる。」</p>
+<p>約束を信じて、5 匹と戦います。各幕の前に、おしながきの札が出ます（負けた魚の札には「済」の判）。1 幕 1 本勝負です。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>幕</th>
+<th>舞台</th>
+<th>甲板のちがい</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一幕</td>
+<td>いけすの前</td>
+<td>ふつうの甲板</td>
+</tr>
+<tr>
+<td>第二幕</td>
+<td>氷の甲板</td>
+<td>すべって、すぐには止まれない・動き出せない</td>
+</tr>
+<tr>
+<td>第三幕</td>
+<td>大しけ</td>
+<td>大波がひっきりなしに来る</td>
+</tr>
+<tr>
+<td>第四幕</td>
+<td>夜の甲板</td>
+<td>集魚灯の明かりだけ。墨しぶきが白くなる</td>
+</tr>
+<tr>
+<td>第五幕</td>
+<td>まな板の上</td>
+<td>包丁が影の予告のあとに落ちてくる（どちらの魚にも当たる）。相手の体力と力が上がる</td>
+</tr>
+<tr>
+<td>最終幕</td>
+<td>約束</td>
+<td>残り一匹になってから始まる、最後のひと勝負。相手は魚ではない</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>戦う前と最期に、魚がひとこと言います。終わりのひとことも、魚ごとにちがいます。</li>
+<li>船から落ちた魚は、弟子がタモですくいます。</li>
+<li>負けると、その魚の頭と尾がのった皿（刺身盛り・姿造り・なめろう・炙り・活け造り）になります。「夢だったことにする」で、その幕からやり直せます。</li>
+<li>かかった時間と「さしみにされた回数」が、きろくに残ります。</li>
+</ul>
+<h2>甲板の上の決まり</h2>
+<ul>
+<li><strong>リリース</strong>：体力が半分を切った相手を、ふっとばして船の外へ落とすと、その場で勝ちです。</li>
+<li><strong>鮮度</strong>：魚は陸の上では少しずつ乾き、体力の上限が下がります（体力ゲージの右から、しま模様で減ります）。水たまりの上にいると戻ります。</li>
+<li><strong>大波</strong>：ときどき大波が来て、甲板がかたむきます。魚はすべり、甲板に水たまりができます。</li>
+<li><strong>ダウン</strong>：倒れた魚は、甲板の上でビチビチはねます。</li>
+<li><strong>ガード</strong>：うしろに入れるか、ガードボタンをおすと防ぎます。ガードボタンは上・中・下段をすべて防ぎます。当たる直前にガードを入れると「ジャストガード」になり、削られず、ゲージがたまり、すぐに動けます。</li>
+</ul>
+<h2>BGM の歌</h2>
+<p>タイトル・釣り・対戦の BGM に、歌詞つきの歌が入っています。歌声は macOS の読み上げの声（Kyoko）を 1 音ずつメロディの高さと長さに合わせて作っています（<code>sing.py</code>）。歌詞はゲームの HTML の <code>LYRICS</code> に 1 か所だけ書いてあり、歌声づくりと画面の歌詞の両方がそこを読みます。せっていの「歌詞」をオンにすると、歌に合わせて画面の下に歌詞が出ます（歌ったところから白くなります）。</p>
+<h2>きろく・せってい</h2>
+<ul>
+<li><strong>きろく</strong>：ストーリーをクリアした魚ごとのいちばん速い時間とさしみにされた回数、釣った魚ごとのいちばん大きかった重さと数を残します（ブラウザに保存）。</li>
+<li><strong>せってい</strong>：BGM・効果音・うた・歓声の音量、あいての強さ（よわい / ふつう / つよい）、たたかいの速さ、画面のゆれ・光、歌詞の表示、デバッグ（全キャラ解放）を変えられます。</li>
+</ul>
+<h2>操作</h2>
+<h3>対戦</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>動き</th>
+<th>1P（キーボード）</th>
+<th>2P（キーボード）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>移動（うしろでガード）</td>
+<td>A / D</td>
+<td>← / →</td>
+</tr>
+<tr>
+<td>ガード</td>
+<td>R</td>
+<td>U</td>
+</tr>
+<tr>
+<td>ジャンプ</td>
+<td>W</td>
+<td>↑</td>
+</tr>
+<tr>
+<td>しゃがむ</td>
+<td>S</td>
+<td>↓</td>
+</tr>
+<tr>
+<td>弱 / 強</td>
+<td>F / G</td>
+<td>J / K</td>
+</tr>
+<tr>
+<td>必殺（しゃがんで押すと、もう一つの必殺）</td>
+<td>H</td>
+<td>L</td>
+</tr>
+<tr>
+<td>投げ</td>
+<td>F + G</td>
+<td>J + K</td>
+</tr>
+<tr>
+<td>超必殺（ゲージが満タンの時）</td>
+<td>T</td>
+<td>I</td>
+</tr>
+</tbody>
+</table></div>
+<p>ひとりで対戦と釣ってたたかうでは、J / K / L / I も 1P の弱・強・必殺・超必殺に使えます。</p>
+<ul>
+<li>Esc：ポーズ（S でせってい、Q でやめる）</li>
+<li>M：音のオン / オフ</li>
+</ul>
+<h3>釣り</h3>
+<p>マウスだけで遊べます。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>マウス</th>
+<th>動き</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>水面をさす</td>
+<td>投げる場所（カーソル）を決める。魚の鼻先に落とすと寄ってくる</td>
+</tr>
+<tr>
+<td>水面をクリック</td>
+<td>カーソルの場所へ投げる。投げたあとにもう一度クリックすると、投げなおす</td>
+</tr>
+<tr>
+<td>船の上をクリック</td>
+<td>そこまで歩く</td>
+</tr>
+<tr>
+<td>画面の左右のはし</td>
+<td>体の向きを変える（視点もいっしょに回る）</td>
+</tr>
+<tr>
+<td>クリック</td>
+<td>ウキが深くしずんだら（！が出たら）合わせる。小さく動くのはつつきだけ</td>
+</tr>
+<tr>
+<td>クリック（おしたまま）</td>
+<td>巻く</td>
+</tr>
+<tr>
+<td>マウスを手前に引く</td>
+<td>魚を引きよせる。速いけれど糸がはる</td>
+</tr>
+<tr>
+<td>魚があばれたら</td>
+<td>クリックもマウスも止める</td>
+</tr>
+<tr>
+<td>となりの釣り人の近くで「なぐる」</td>
+<td>竿でなぐる（何も起きません）</td>
+</tr>
+</tbody>
+</table></div>
+<h3>PS4 コントローラー</h3>
+<p>USB か Bluetooth でつなぐと、そのまま使えます。1 台目が 1P、2 台目が 2P です（ブラウザが認識するまで、どれかボタンを 1 回おしてください）。コントローラーをさわると、画面の操作説明もボタンの表示に変わります。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>場面</th>
+<th>ボタン</th>
+<th>動き</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>メニュー</td>
+<td>十字キー / L スティック</td>
+<td>えらぶ</td>
+</tr>
+<tr>
+<td>メニュー</td>
+<td>○ / ×</td>
+<td>けってい / もどる</td>
+</tr>
+<tr>
+<td>釣り</td>
+<td>L スティック</td>
+<td>歩く（上下）・向きを変える（左右）</td>
+</tr>
+<tr>
+<td>釣り</td>
+<td>R スティック</td>
+<td>投げる場所をねらう。魚がかかったら手前に倒して引きよせる</td>
+</tr>
+<tr>
+<td>釣り</td>
+<td>○（R1・R2 でも）</td>
+<td>投げる・合わせる・おしたまま巻く</td>
+</tr>
+<tr>
+<td>釣り</td>
+<td>△</td>
+<td>となりの釣り人をなぐる</td>
+</tr>
+<tr>
+<td>対戦</td>
+<td>十字キー / L スティック</td>
+<td>移動・ジャンプ・しゃがむ</td>
+</tr>
+<tr>
+<td>対戦</td>
+<td>□ / △ / ○</td>
+<td>弱 / 強 / 必殺</td>
+</tr>
+<tr>
+<td>対戦</td>
+<td>×</td>
+<td>ジャンプ</td>
+</tr>
+<tr>
+<td>対戦</td>
+<td>L1</td>
+<td>投げ</td>
+</tr>
+<tr>
+<td>対戦</td>
+<td>R1</td>
+<td>超必殺</td>
+</tr>
+<tr>
+<td>対戦</td>
+<td>L2 / R2</td>
+<td>ガード</td>
+</tr>
+<tr>
+<td>どこでも</td>
+<td>OPTIONS</td>
+<td>ポーズ（ポーズ中は □ でせってい、△ でやめる）</td>
+</tr>
+</tbody>
+</table></div>
+<h2>キャラクター</h2>
+<p>魚ならではの仕組みを 1 つずつ持たせています。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>魚</th>
+<th>タイプ</th>
+<th>持ち味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>マグロ</td>
+<td>スピード</td>
+<td>止まると弱る。前に泳ぎ続けるほど速く、強くなる（マグロ特急・ライジングマグロ・大回遊）</td>
+</tr>
+<tr>
+<td>ハリセンボン</td>
+<td>毒</td>
+<td>毒の弾を吹く。ふくらむと大きく重くなり、さわった相手にトゲが刺さる。ふくらんでいる間は投げられない</td>
+</tr>
+<tr>
+<td>デンキウナギ</td>
+<td>電気</td>
+<td>電気の弾で離れて戦う。相手が水たまりにいると、放電がどこまでも届く</td>
+</tr>
+<tr>
+<td>マンボウ</td>
+<td>体力</td>
+<td>体力がいちばん多いが、続けて強く打たれると気を失う。超必殺は「卵3億個」</td>
+</tr>
+<tr>
+<td>テッポウウオ</td>
+<td>狙撃</td>
+<td>口から水を飛ばして撃ち落とす。空中の相手に当てると必ず落ちる（水鉄砲・水まき・一斉射撃）</td>
+</tr>
+<tr>
+<td>チョウチンアンコウ</td>
+<td>つかみ</td>
+<td>光で目をくらませ、近くの相手を丸のみにする</td>
+</tr>
+</tbody>
+</table></div>
+<h2>フォルダ</h2>
+<ul>
+<li><code>魚格闘ゲーム/魚格闘ゲーム.html</code> … ゲーム本体（1 ファイルで動きます）</li>
+<li><code>魚格闘ゲーム/制作スクリプト/</code> … ゲームのもとになる HTML と、Blender 用スクリプト<ul>
+<li><code>swapmesh.py</code>：拾ってきた魚のモデルを、今の骨と技の動きに載せ替える（曲がった体をまっすぐに伸ばす処理つき）</li>
+<li><code>fightanim.py</code>：動き</li>
+<li><code>sing.py</code>：BGM の歌（<code>うた/</code> に書き出し）</li>
+<li><code>テスト/cdp.py</code>：Chrome でゲームを開いて画面を撮る、確認用の道具</li>
+<li><code>素材づくり/</code>：魚拓（3D モデルを真横から描き、墨の版画にする <code>gyo.html</code> → <code>gyo_ink.py</code>）と和紙の地（<code>washi.py</code>）、終幕の海と日（<code>umi.py</code>）をつくる道具</li>
+</ul>
+</li>
+<li><code>3D素材/&lt;魚の名前&gt;/</code> … 骨と動き入りのモデル（<code>*_anim.blend</code>）と、ゲームで使うモデル（<code>*_src.glb</code>）</li>
+<li><code>3D素材/拾った素材/入手元.md</code> … 魚のモデルの入手元とライセンス</li>
+<li><code>3D素材/釣り人/</code> … 釣り人のモデル（Meshy で作り、骨入れ済み）</li>
+</ul>
+<p>船・海・空などの背景と、BGM・効果音は、ゲームの HTML の中でコードから作っています（海の波は GPU で動かし、音は Web Audio で合成）。</p>
+<h2>作り直し方</h2>
+<p><code>魚格闘ゲーム/制作スクリプト/fight_template.html</code> を直したら、<code>rebuild.sh</code> を実行します。</p>
+<h2>使ったもの</h2>
+<ul>
+<li>魚の 3D モデル（どれも CC0 1.0）<ul>
+<li>マグロ・ハリセンボン・マンボウ・チョウチンアンコウ：[FREE] 3D Fish Pack（Polyy.AI、https://polyyai.itch.io/3d-fish-pack）</li>
+<li>デンキウナギ：European Eel（Mint、https://mint.gg/）を、まっすぐに伸ばしてデンキウナギの色に塗り替え</li>
+<li>テッポウウオ：Meshy で作成（手本の写真：Wikimedia Commons「Toxotes jaculatrix (banded archerfish) 1」James St. John、CC BY 2.0）</li>
+<li>骨と技の動きは Blender 4.5 とスクリプトで作成</li>
+</ul>
+</li>
+<li>描画：three.js r160（MIT ライセンス）</li>
+<li>文字：Zen Kaku Gothic New（SIL Open Font License）</li>
+</ul><footer><a href="../claude.html">フィシュキングのページへ</a></footer></main>
+</body></html>

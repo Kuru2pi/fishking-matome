@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>フィシュキング　デザインの決まり</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sumi:#121417; --tetsu:#1d262d; --kinari:#efe9dd; --nezumi:#8b9094; --usu:#c9c3b8;
+  --shu:#c8402a; --asagi:#4fa7ab; --kare:#6e6152;
+  --g: "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Hiragino Sans",sans-serif;
+  --m: "Shippori Mincho B1","Hiragino Mincho ProN",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--kinari);color:var(--sumi);font-family:var(--g);font-size:14px;line-height:1.7;letter-spacing:.02em}
+.sheet{width:1600px;margin:0 auto;padding:64px 72px 72px;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;row-gap:56px}
+h1{font-family:var(--m);font-weight:800;font-size:22px;letter-spacing:.2em}
+h2{font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--nezumi);margin-bottom:16px;border-bottom:1px solid var(--usu);padding-bottom:8px}
+.head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline}
+.head p{color:var(--nezumi)}
+/* logo */
+.logo{grid-column:1/7}
+.logo .box{background:var(--sumi);height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px}
+.logo .mark{font-family:var(--m);font-weight:800;font-size:76px;color:var(--kinari);letter-spacing:.14em;line-height:1}
+.logo .mark span{color:var(--shu)}
+.logo .tag{color:var(--usu);font-size:15px;letter-spacing:.4em}
+.logo .note{margin-top:12px;color:var(--nezumi)}
+.logo .small{display:flex;gap:24px;margin-top:16px;align-items:center}
+.logo .small div{white-space:nowrap;font-family:var(--m);font-weight:800;font-size:28px;letter-spacing:.14em}
+.logo .small div span{color:var(--shu)}
+/* colors */
+.colors{grid-column:7/-1}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.chip .sw{height:84px;border:1px solid rgba(0,0,0,.08)}
+.chip b{display:block;margin-top:8px;font-size:14px}
+.chip i{font-style:normal;color:var(--nezumi);font-size:12px;display:block}
+.rule-c{margin-top:16px;color:var(--sumi)}
+/* type */
+.type{grid-column:1/7}
+.type .row{display:grid;grid-template-columns:120px 1fr;align-items:baseline;padding:10px 0;border-bottom:1px solid #e0dacf}
+.type .row span{color:var(--nezumi);font-size:12px}
+/* hud */
+.hud{grid-column:7/-1}
+.hudbox{background:#2a343b;height:300px;position:relative;padding:28px 32px}
+.bars{display:grid;grid-template-columns:1fr 72px 1fr;align-items:start;gap:16px}
+.bar{height:14px;background:rgba(18,20,23,.7);position:relative}
+.bar .hp{position:absolute;top:0;bottom:0;background:var(--kinari)}
+.bar .dry{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--kare) 0 3px,#4f463c 3px 6px)}
+.bar .half{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--usu)}
+.sp{height:3px;margin-top:6px;background:rgba(18,20,23,.7);position:relative}
+.sp i{position:absolute;top:0;bottom:0;background:var(--asagi)}
+.name{color:var(--kinari);font-size:13px;margin-top:8px;letter-spacing:.12em;display:flex;gap:8px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;border:1px solid var(--kinari)}
+.dot.on{background:var(--kinari)}
+.time{color:var(--kinari);font-size:34px;font-weight:500;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.call{position:absolute;left:0;right:0;top:150px;text-align:center}
+.call div{display:inline-block;background:rgba(18,20,23,.55);color:var(--kinari);font-size:40px;font-weight:700;letter-spacing:.5em;padding:6px 18px 6px 38px}
+.legend{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:13px}
+.legend b{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+/* parts */
+.parts{grid-column:1/7}
+.menu{background:var(--sumi);padding:28px 32px;display:flex;gap:40px}
+.menu ul{list-style:none}
+.menu li{color:var(--nezumi);font-size:18px;letter-spacing:.18em;padding:6px 0 6px 18px;position:relative}
+.menu li.on{color:var(--kinari)}
+.menu li.on:before{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-3px;background:var(--shu)}
+.menu .stamp{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.btn{border:1px solid var(--nezumi);color:var(--kinari);padding:8px 20px;letter-spacing:.2em}
+.btn.on{border-color:var(--kinari)}
+.seal{width:44px;height:44px;border:2px solid var(--shu);color:var(--shu);font-family:var(--m);font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center}
+.talk{background:rgba(18,20,23,.82);color:var(--kinari);padding:14px 22px;font-size:17px;letter-spacing:.1em;width:360px}
+.talk small{display:block;color:var(--nezumi);font-size:12px;letter-spacing:.2em}
+/* rough */
+.rough{grid-column:1/-1}
+.roughs{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.rb{aspect-ratio:16/9;background:#fff;border:1px solid var(--usu);position:relative;overflow:hidden}
+.rb .x{position:absolute;border:1px dashed var(--nezumi);font-size:10px;padding:2px;color:var(--nezumi);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.3}
+.rb .s{position:absolute;background:#e6e1d6}
+.rb .k{position:absolute;background:var(--sumi);color:var(--kinari);font-size:10px;display:flex;align-items:center;justify-content:center}
+.rcap{margin-top:8px;font-size:13px}
+.rcap span{color:var(--nezumi);display:block;font-size:12px}
+/* principles */
+.prin{grid-column:1/-1}
+.prin ol{columns:3;column-gap:48px;padding-left:20px}
+.prin li{margin-bottom:8px;break-inside:avoid}
+.space{grid-column:7/-1}
+.space table{width:100%;border-collapse:collapse}
+.space td{padding:7px 0;border-bottom:1px solid #e0dacf}
+.space td:first-child{color:var(--nezumi);width:180px}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="head"><h1>フィシュキング　デザインの決まり</h1><p>1 枚版　／　画面の基準は 1600 × 900</p></div>
+
+  <section class="logo">
+    <h2>ロゴ</h2>
+    <div class="box">
+      <div class="mark">フィシュ<span>キ</span>ング</div>
+      <div class="tag">魚が、甲板で、なぐり合う。</div>
+    </div>
+    <div class="small"><div>フィシュ<span>キ</span>ング</div><p style="color:var(--nezumi)">しっぽり明朝 B1 の 800。字間は 0.14em。「キ」だけを朱色にする（魚の「キング」の目印。色は 1 か所だけ）。白地には墨の字で置く</p></div>
+  </section>
+
+  <section class="colors">
+    <h2>色　｜　面は墨と灰、色はアクセントにだけ使う</h2>
+    <div class="chips">
+      <div class="chip"><div class="sw" style="background:#121417"></div><b>墨</b><i>#121417　文字・帯・パネル</i></div>
+      <div class="chip"><div class="sw" style="background:#efe9dd"></div><b>生成り</b><i>#EFE9DD　文字（暗い所）・体力</i></div>
+      <div class="chip"><div class="sw" style="background:#8b9094"></div><b>鼠</b><i>#8B9094　選ばれていない文字・補足</i></div>
+      <div class="chip"><div class="sw" style="background:#1d262d"></div><b>鉄紺</b><i>#1D262D　夜と海の暗い所</i></div>
+      <div class="chip"><div class="sw" style="background:#c8402a"></div><b>朱</b><i>#C8402A　「落とせる」・選んでいる印・「済」</i></div>
+      <div class="chip"><div class="sw" style="background:#4fa7ab"></div><b>浅葱</b><i>#4FA7AB　水・鮮度が戻る・超必殺ゲージ</i></div>
+      <div class="chip"><div class="sw" style="background:repeating-linear-gradient(135deg,#6e6152 0 3px,#4f463c 3px 6px)"></div><b>枯れ（斜線）</b><i>#6E6152　乾いて減った体力の上限</i></div>
+      <div class="chip"><div class="sw" style="background:#c9c3b8"></div><b>薄墨</b><i>#C9C3B8　罫線・体力の半分の目盛り</i></div>
+    </div>
+    <p class="rule-c">朱は「危ない・選んでいる・済んだ」、浅葱は「水」。この 2 色だけを意味のある所に使う。魚の色は本物の色のままにし、画面の色で塗らない。</p>
+  </section>
+
+  <section class="type">
+    <h2>書体</h2>
+    <div class="row"><span>ロゴ・おしながき</span><div style="font-family:var(--m);font-weight:800;font-size:28px;letter-spacing:.14em">第一幕　刺身盛り</div></div>
+    <div class="row"><span>呼びかけ 40px / 700</span><div style="font-weight:700;font-size:32px;letter-spacing:.5em">はじめ</div></div>
+    <div class="row"><span>セリフ 22px / 500</span><div style="font-weight:500;font-size:22px;letter-spacing:.1em">止まったら、死ぬ。</div></div>
+    <div class="row"><span>メニュー 20px / 500</span><div style="font-weight:500;font-size:20px;letter-spacing:.18em">ふたりで対戦</div></div>
+    <div class="row"><span>補足 14px / 400</span><div>Esc でポーズ　Enter で決める</div></div>
+    <p style="margin-top:10px;color:var(--nezumi)">本文は Zen Kaku Gothic New（作者 大平善道、SIL OFL）。字間は少し広めにする。数字は等幅の数字（tabular-nums）。縁取りや影で読ませない。読ませたい字の下には、半透明の墨の帯を敷く</p>
+  </section>
+
+  <section class="hud">
+    <h2>試合の画面（体力・鮮度・超必殺）</h2>
+    <div class="hudbox">
+      <div class="bars">
+        <div>
+          <div class="bar"><div class="dry" style="left:84%;right:0"></div><div class="hp" style="left:0;right:36%"></div><div class="half" style="left:50%"></div></div>
+          <div class="sp"><i style="left:0;width:70%"></i></div>
+          <div class="name"><span class="dot on"></span><span class="dot"></span>マグロ</div>
+        </div>
+        <div class="time">47</div>
+        <div>
+          <div class="bar"><div class="hp" style="left:62%;right:0;background:var(--shu)"></div><div class="dry" style="left:0;right:93%"></div><div class="half" style="left:50%"></div></div>
+          <div class="sp"><i style="left:0;width:100%"></i></div>
+          <div class="name" style="justify-content:flex-end">ハリセンボン<span class="dot"></span><span class="dot"></span></div>
+        </div>
+      </div>
+      <div class="call"><div>リリース</div></div>
+    </div>
+    <div class="legend">
+      <div><b style="background:var(--kinari);outline:1px solid var(--nezumi)"></b>体力（中央の側から減る）</div>
+      <div><b style="background:var(--shu)"></b>半分を切った：落とせば勝ち</div>
+      <div><b style="background:repeating-linear-gradient(135deg,#6e6152 0 3px,#4f463c 3px 6px)"></b>乾いて減った上限（中央の側の端に重ねる）</div>
+      <div><b style="background:var(--asagi)"></b>超必殺ゲージ（満タンで光る）</div>
+    </div>
+  </section>
+
+  <section class="parts">
+    <h2>部品</h2>
+    <div class="menu">
+      <ul>
+        <li class="on">ふたりで対戦</li><li>ストーリー</li><li>ひとりで対戦</li><li>釣ってたたかう</li><li>きろく</li><li>せってい</li>
+      </ul>
+      <div class="stamp">
+        <div class="btn on">夢だったことにする</div>
+        <div class="btn">やめる</div>
+        <div style="display:flex;gap:16px;align-items:center"><div class="seal">済</div><span style="color:var(--usu)">食べられた魚の印</span></div>
+        <div class="talk"><small>親方</small>負けたやつから、食おう。</div>
+      </div>
+    </div>
+    <p style="margin-top:10px;color:var(--nezumi)">選んでいる項目は、生成りの字と、朱の小さな四角で示す。四角の印は光らせない、ゆらさない。ボタンは細い線で囲うだけで、中を塗らない</p>
+  </section>
+
+  <section class="space">
+    <h2>余白と動き</h2>
+    <table>
+      <tr><td>画面の外側の余白</td><td>横 4%・縦 4.5%（1600 × 900 で 64px と 40px）。体力ゲージとメニューは、この線にそろえる</td></tr>
+      <tr><td>基本の単位</td><td>8px。間隔は 8 / 16 / 24 / 40 / 64 だけを使う</td></tr>
+      <tr><td>ゲージの太さ</td><td>体力 14px、超必殺 3px。2 本だけにする</td></tr>
+      <tr><td>呼びかけ</td><td>画面のまん中に 1 つだけ。0.15 秒で出し、0.8 秒見せ、0.3 秒で消す</td></tr>
+      <tr><td>画面の切りかえ</td><td>墨色へ 0.35 秒かけて暗くし、また明るくする。ワイプや回転は使わない</td></tr>
+      <tr><td>画面のゆれ</td><td>強い攻撃・リリース・大波のときだけ。せっていで切れる</td></tr>
+      <tr><td>カメラ</td><td>船尾から、魚の目の高さより少し上。ふたりがおさまるように寄ったり引いたりする</td></tr>
+    </table>
+  </section>
+
+  <section class="rough">
+    <h2>画面ごとのラフ</h2>
+    <div class="roughs">
+      <div>
+        <div class="rb">
+          <div class="s" style="left:0;right:0;top:60%;bottom:0"></div>
+          <div class="x" style="left:44%;right:8%;top:42%;bottom:28%">甲板に横たわる 1 匹（主役）</div>
+          <div class="k" style="left:4%;top:9%;width:36%;height:18%;font-size:14px">ロゴ</div>
+          <div class="x" style="left:4%;top:56%;width:22%;bottom:8%">メニュー 6 項目</div>
+        </div>
+        <div class="rcap">タイトル・メニュー<span>夜明けの甲板。主役は魚 1 匹とロゴ。メニューは左下にまとめる</span></div>
+      </div>
+      <div>
+        <div class="rb">
+          <div class="s" style="left:0;right:0;top:55%;bottom:0"></div>
+          <div class="x" style="left:4%;right:4%;top:36%;height:26%">氷の上に 6 匹を並べる（魚市場）</div>
+          <div class="x" style="left:4%;top:9%;width:30%;height:12%">1P の魚</div>
+          <div class="x" style="right:4%;top:9%;width:30%;height:12%">2P の魚</div>
+          <div class="x" style="left:30%;right:30%;bottom:6%;height:8%">Enter でこのまま始める</div>
+        </div>
+        <div class="rcap">魚を選ぶ<span>カーソルの代わりに、選んだ魚に光を当てる</span></div>
+      </div>
+      <div>
+        <div class="rb">
+          <div class="s" style="left:0;right:0;top:62%;bottom:0"></div>
+          <div class="k" style="left:4%;top:5%;width:38%;height:5%"></div>
+          <div class="k" style="right:4%;top:5%;width:38%;height:5%"></div>
+          <div class="x" style="left:46%;width:8%;top:4%;height:9%">60</div>
+          <div class="x" style="left:20%;width:18%;top:44%;height:22%">魚</div>
+          <div class="x" style="right:20%;width:18%;top:44%;height:22%">魚</div>
+          <div class="x" style="left:0;width:4%;top:40%;bottom:30%">海</div>
+          <div class="x" style="right:0;width:4%;top:40%;bottom:30%">海</div>
+        </div>
+        <div class="rcap">試合<span>ゲージは上の 2 本だけ。左右の端が船べりで、その先が海</span></div>
+      </div>
+      <div>
+        <div class="rb">
+          <div class="s" style="left:0;right:0;top:58%;bottom:0"></div>
+          <div class="x" style="left:30%;right:30%;top:40%;bottom:20%">皿：頭 ― 刺身 ― 尾</div>
+          <div class="x" style="left:4%;top:9%;width:32%;height:12%">勝った魚・セリフ</div>
+          <div class="x" style="right:4%;bottom:8%;width:24%;height:10%">もう一度</div>
+        </div>
+        <div class="rcap">結果<span>負けた魚の皿が主役。勝った魚は奥に小さく</span></div>
+      </div>
+      <div>
+        <div class="rb" style="background:#f4efe4">
+          <div class="x" style="left:36%;right:36%;top:8%;bottom:8%;font-family:var(--m)">縦書きの<br>おしながき<br>6 品<br>済の印</div>
+        </div>
+        <div class="rcap">おしながき<span>紙の品書き 1 枚だけ。済の印だけが朱</span></div>
+      </div>
+      <div>
+        <div class="rb">
+          <div class="s" style="left:0;right:0;top:62%;bottom:0"></div>
+          <div class="x" style="left:6%;width:14%;top:10%;bottom:38%">親方の長靴</div>
+          <div class="x" style="right:6%;width:14%;top:10%;bottom:38%">弟子の長靴</div>
+          <div class="x" style="left:24%;right:24%;top:52%;height:14%">6 匹が並ぶ</div>
+          <div class="k" style="left:24%;right:24%;bottom:6%;height:14%">セリフの帯</div>
+        </div>
+        <div class="rcap">冒頭・幕間<span>魚の目の高さ。人は長靴と前掛けと手袋だけ</span></div>
+      </div>
+      <div>
+        <div class="rb">
+          <div class="s" style="left:0;right:0;top:62%;bottom:0"></div>
+          <div class="x" style="left:40%;width:20%;top:46%;height:16%">主人公</div>
+          <div class="x" style="left:20%;width:8%;top:8%;height:30%">包丁</div>
+          <div class="x" style="left:64%;width:8%;top:8%;height:30%">包丁</div>
+          <div class="x" style="left:0;width:10%;top:40%;height:20%">タモ</div>
+          <div class="x" style="right:0;width:10%;top:40%;height:20%">タモ</div>
+        </div>
+        <div class="rcap">脱出<span>左右の海の上でタモが待つ。タモが置かれたら跳べる</span></div>
+      </div>
+      <div>
+        <div class="rb" style="background:#1d262d">
+          <div class="x" style="left:30%;right:30%;top:38%;bottom:38%;color:#c9c3b8;border-color:#8b9094">セリフ 1 行</div>
+        </div>
+        <div class="rcap">終幕・後日談<span>文字は 1 行ずつ。絵と間で伝える</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="prin">
+    <h2>守ること（企画書 11 を、この作品ではこう読む）</h2>
+    <ol>
+      <li>主役は 1 つ。試合中は魚、結果では皿、おしながきでは紙。</li>
+      <li>文字は、絵で伝わらない所にだけ出す。操作の説明は、魚を選ぶ画面とポーズにだけ置く。</li>
+      <li>ゲージは画面の外側の余白の線にそろえる。左右は鏡の形にする。</li>
+      <li>字の下には半透明の墨の帯を敷く。縁取りはしない。セリフは 1 行に 1 つの意味。</li>
+      <li>朱と浅葱は意味のある所にだけ。面を塗らない。</li>
+      <li>キラキラ、集中線、文字の縁取り、意味のない回転はしない。当たったときは、白い小さな水しぶきと、画面が一瞬止まる演出だけ。</li>
+      <li>動くのは、魚、水、波、カメラだけ。UI は出る・消えるだけにする。</li>
+      <li>魚にも人にも道具にも、甲板に落ちる影をつける。皿も卓の上に置く。</li>
+      <li>1600 × 900 で撮って、自分の目で確かめる。</li>
+    </ol>
+  </section>
+</div>
+</body>
+</html>

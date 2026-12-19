@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>遊び方としくみ</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="../style.css"></head>
+<body class="fish" data-view="title">
+<main class="doc"><a class="back" href="../ippai.html">フィシュキング 魚30種の版のページへ</a><h1>フィシュキング</h1>
+<p>釣った魚で、たたかう。ブラウザで遊べる 3D ゲームです。</p>
+<p>60 秒のあいだ、海では船の上で、川では岸の道で、となりの釣り人（CPU）と釣りを競い、釣った魚でチームを組んで勝ち抜き戦をします。海と川の 2 つのマップがあり、魚は全部で 30 種です。</p>
+<p>この版：<strong>5.4</strong>（タイトル画面の右下にも出ています）</p>
+<h2>流れ</h2>
+<ol>
+<li><strong>タイトル</strong>：「海であそぶ」「川であそぶ」（釣り → 勝ち抜き戦）、「フリー対戦」、「きろく」、「せってい」から選びます。<ul>
+<li>海と川では、釣れる魚がまったくちがいます（海 20 種・川 10 種）。川は曲がりくねった川の岸を歩いて釣り、そのまま川原で戦います。</li>
+<li>フリー対戦では、釣ったことのある魚だけを選べます。まだの魚はシークレット（？？？）です。</li>
+</ul>
+</li>
+<li><strong>釣り（60 秒）</strong>：船の上（川では岸の道）を自由に歩き、好きな場所から好きな向きへ投げます。<ul>
+<li>何の魚かは、釣り上げるまでわかりません。</li>
+<li>小さい魚は簡単にたくさん釣れますが、弱いです。</li>
+<li>大物はかかりにくく、やり取りも難しいですが、強いです。</li>
+<li>いけすには 10 ぴきまで入ります。</li>
+<li>船の反対側では、CPU の釣り人も釣っています。右上に相手の釣果が出ます。</li>
+</ul>
+</li>
+<li><strong>釣果</strong>：自分の魚と、相手が釣った魚を見比べます。</li>
+<li><strong>勝ち抜き戦</strong>：釣りをした船の上で戦います。釣った人がうしろで応援し、戦いが盛り上がるほど歓声が大きくなります。<ul>
+<li>試合の前に、たたかう 2 ひきを VS 画面で見せます。</li>
+<li>負けたら、次の魚を選びます。</li>
+<li>体力と超必殺ゲージは、次の試合に持ち越します。</li>
+<li>試合に勝った魚は、紙吹雪の中で喜びます。</li>
+</ul>
+</li>
+<li><strong>リザルト</strong>：負けた魚がおさしみになり、勝った側の釣り人が食べます。勝ち負け、釣った数、いちばん大きい魚、たおした数も表示します。</li>
+</ol>
+<h2>BGM の歌</h2>
+<p>タイトル・釣り・対戦の BGM に、歌詞つきの歌が入っています。歌声は macOS の読み上げの声（Kyoko）を 1 音ずつメロディの高さと長さに合わせて作っています（<code>sing.py</code>）。歌詞はゲームの HTML の <code>LYRICS</code> に 1 か所だけ書いてあり、歌声づくりと画面の歌詞の両方がそこを読みます。せっていの「歌詞」をオンにすると、歌に合わせて画面の下に歌詞が出ます（歌ったところから白くなります）。</p>
+<h2>きろく・せってい</h2>
+<ul>
+<li><strong>きろく</strong>：魚ごとに、いちばん大きかった重さと、釣った数を残します（ブラウザに保存）。海と川に分けて表示します。</li>
+<li><strong>せってい</strong>：BGM・効果音・うた・歓声の音量、あいての強さ（よわい / ふつう / つよい）、たたかいの速さ、画面のゆれ・光、歌詞の表示、デバッグ（全キャラ解放）を変えられます。</li>
+</ul>
+<h2>操作</h2>
+<h3>釣り</h3>
+<p>マウスだけで遊べます。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>マウス</th>
+<th>動き</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>水面をさす</td>
+<td>投げる場所（カーソル）を決める。魚の鼻先に落とすと寄ってくる</td>
+</tr>
+<tr>
+<td>水面をクリック</td>
+<td>カーソルの場所へ投げる。投げたあとにもう一度クリックすると、投げなおす</td>
+</tr>
+<tr>
+<td>船の上をクリック</td>
+<td>そこまで歩く</td>
+</tr>
+<tr>
+<td>画面の左右のはし</td>
+<td>体の向きを変える（視点もいっしょに回る）</td>
+</tr>
+<tr>
+<td>クリック</td>
+<td>ウキが深くしずんだら（！が出たら）合わせる。小さく動くのはつつきだけ</td>
+</tr>
+<tr>
+<td>クリック（おしたまま）</td>
+<td>巻く</td>
+</tr>
+<tr>
+<td>マウスを手前に引く</td>
+<td>魚を引きよせる。速いけれど糸がはる</td>
+</tr>
+<tr>
+<td>魚があばれたら</td>
+<td>クリックもマウスも止める</td>
+</tr>
+<tr>
+<td>となりの釣り人の近くで「なぐる」</td>
+<td>竿でなぐる（何も起きません）</td>
+</tr>
+</tbody>
+</table></div>
+<h3>対戦</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>キー</th>
+<th>動き</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A / D</td>
+<td>移動（うしろでガード）</td>
+</tr>
+<tr>
+<td>W</td>
+<td>ジャンプ</td>
+</tr>
+<tr>
+<td>S</td>
+<td>しゃがむ</td>
+</tr>
+<tr>
+<td>J / K</td>
+<td>弱 / 強</td>
+</tr>
+<tr>
+<td>L</td>
+<td>必殺（S + L でもう一つの必殺）</td>
+</tr>
+<tr>
+<td>J + K</td>
+<td>投げ</td>
+</tr>
+<tr>
+<td>I</td>
+<td>超必殺（ゲージが満タンの時）</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>ポーズ（S でせってい、Q でやめる）</td>
+</tr>
+<tr>
+<td>M</td>
+<td>音のオン / オフ</td>
+</tr>
+</tbody>
+</table></div>
+<h3>PS4 コントローラー</h3>
+<p>USB か Bluetooth でつなぐと、そのまま使えます（ブラウザが認識するまで、どれかボタンを 1 回おしてください）。コントローラーをさわると、画面の操作説明もボタンの表示に変わります。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>場面</th>
+<th>ボタン</th>
+<th>動き</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>メニュー</td>
+<td>十字キー / L スティック</td>
+<td>えらぶ</td>
+</tr>
+<tr>
+<td>メニュー</td>
+<td>○ / ×</td>
+<td>けってい / もどる</td>
+</tr>
+<tr>
+<td>釣り</td>
+<td>L スティック</td>
+<td>歩く（上下）・向きを変える（左右）</td>
+</tr>
+<tr>
+<td>釣り</td>
+<td>R スティック</td>
+<td>投げる場所をねらう。魚がかかったら手前に倒して引きよせる</td>
+</tr>
+<tr>
+<td>釣り</td>
+<td>○（R1・R2 でも）</td>
+<td>投げる・合わせる・おしたまま巻く</td>
+</tr>
+<tr>
+<td>釣り</td>
+<td>△</td>
+<td>となりの釣り人をなぐる</td>
+</tr>
+<tr>
+<td>対戦</td>
+<td>十字キー / L スティック</td>
+<td>移動・ジャンプ・しゃがむ</td>
+</tr>
+<tr>
+<td>対戦</td>
+<td>□ / △ / ○</td>
+<td>弱 / 強 / 必殺</td>
+</tr>
+<tr>
+<td>対戦</td>
+<td>×</td>
+<td>ジャンプ</td>
+</tr>
+<tr>
+<td>対戦</td>
+<td>L1</td>
+<td>投げ</td>
+</tr>
+<tr>
+<td>対戦</td>
+<td>R1</td>
+<td>超必殺</td>
+</tr>
+<tr>
+<td>どこでも</td>
+<td>OPTIONS</td>
+<td>ポーズ（ポーズ中は □ でせってい、△ でやめる）</td>
+</tr>
+</tbody>
+</table></div>
+<h2>キャラクター</h2>
+<p>大きさは実物に近づけています（サメやマンボウは大きく、ピラニアやトビウオは小さい）。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>マップ</th>
+<th>大きさ</th>
+<th>魚</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>海</td>
+<td>小さめ</td>
+<td>ピラニア・トビウオ・ハリセンボン・ミノカサゴ・クマノミ・アジ・カワハギ</td>
+</tr>
+<tr>
+<td>海</td>
+<td>ふつう</td>
+<td>デンキウナギ・ナマズ・チョウチンアンコウ・マダイ・イシダイ・ブリ・ハタ</td>
+</tr>
+<tr>
+<td>海</td>
+<td>大物</td>
+<td>サメ・カジキ・マンボウ・マグロ・シイラ・ナポレオンフィッシュ</td>
+</tr>
+<tr>
+<td>川</td>
+<td>小さめ</td>
+<td>アユ・ヤマメ・オイカワ</td>
+</tr>
+<tr>
+<td>川</td>
+<td>ふつう</td>
+<td>ニジマス・ブラックバス・コイ・ライギョ</td>
+</tr>
+<tr>
+<td>川</td>
+<td>大物</td>
+<td>ピラルク・チョウザメ・アリゲーターガー</td>
+</tr>
+</tbody>
+</table></div>
+<p>v4.9 で足した 20 種は、技の動きを今までの魚から借りています（例：マグロはカジキの動き＋サメの突進、コイはマンボウの動き＋カジキの「滝のぼり」）。</p>
+<h2>使ったもの</h2>
+<ul>
+<li>3D モデル：Blender 4.5 とスクリプトで作成（ローポリ・頂点カラー）</li>
+<li>描画：three.js r160（MIT ライセンス）</li>
+<li>文字：Zen Kaku Gothic New（SIL Open Font License）</li>
+</ul><footer><a href="../ippai.html">フィシュキング 魚30種の版のページへ</a></footer></main>
+</body></html>

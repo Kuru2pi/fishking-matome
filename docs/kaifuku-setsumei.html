@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ゲームの説明と対戦の記録</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"><link rel="stylesheet" href="../style.css"></head>
+<body class="fish" data-view="title">
+<main class="doc"><a class="back" href="../codex.html">海福丸の決闘のページへ</a><h1>フィシュキング　海福丸の決闘</h1>
+<p><strong>魚が魚を釣る。釣った魚に殴られる。</strong></p>
+<p>一人用は約一試合で完結する短編。二人対戦は同じ端末で、釣り上げる手順を飛ばして甲板から始まる。HTMLに画像・音源生成処理・ゲーム本体を収録。接続やインストールは不要。</p>
+<h2>なぜ前の試作は退屈だったか</h2>
+<ul>
+<li>前の試作の最初の相手には、定位置で打つだけで自動対戦30戦中25勝できた。攻めてよい場面と、殴ると痛い目に遭う場面の差が小さかった。</li>
+<li>魚を釣ったあと、格闘パートでは釣りの腕がほとんど問われなかった。その構造では釣りが再戦のたびに挟まる待ち時間になる。</li>
+<li>表紙で企画の説明が先に立ち、魚の姿自体が持つおかしさが弱かった。グローブが付いた魚はボクサーとして行儀がよすぎた。</li>
+<li><a href="https://kuru2pi.github.io/fishking/">参照した別試作</a> から得た一番大きなヒントは、漁船という日常の風景の中で、本物らしい魚が取っ組み合う落差。今回は遠景に港、船上に新聞を読む船長を置き、魚が暴れても周りだけは平然としている絵を目指した。</li>
+</ul>
+<h2>遊びの軸</h2>
+<p>釣りの基本は「巻く・緩める」。相手を釣り上げるときも、対戦中も、この判断を使う。</p>
+<ol>
+<li><strong>投げ分ける</strong>　A・D で手前か沖を選び、Space で投げる。ウキが沈んだらもう一度押し続ける。相手が暴れたら緩める。張りが黄色になった瞬間に緩めると、相手のふっとびは通常成功の20％から36％へ。赤まで粘ると糸が切れる危険がある。失敗しても相手は飛び込んでくる。</li>
+<li><strong>甲板に立つ</strong>　A・D で移動。F 短押しで小さくヒレ打ち、長く押して離すと尾びれで強打。打たれるほど遠くへ飛ぶ。相手を先に二度落とせば勝利。横波に注意。</li>
+<li><strong>相手を釣る</strong>　Space 長押しで引き寄せ、F で合わせ打ち。糸を掛けられた側は G で構える。相手が構えたらこちらは巻く手を止めて空振りを誘える。同じ打撃を繰り返すと弱くなる。</li>
+<li><strong>魚の癖を使う</strong>　マグロは身かわしから突進。ハリセンボンは膨らんで強打を返す。マンボウは一瞬攻撃を受け止め、溜めて離すと「布団落とし」。2P は ← → で移動、J で打撃、K で構え、L で巻く。</li>
+<li><strong>決まり手を見返す</strong>　最後の約1.5秒の状態を最大90コマだけ保存し、希望時に0.4倍速で描き直す。映像の録画や送信は行わない。メニューの「遊び方」で難易度を変更できる。Esc で中断。</li>
+</ol>
+<h2>比較対戦</h2>
+<p>最終版の通常CPU。3魚種の自分と相手を入れ替えた6通りに対し、同じ30個の乱数シードで各戦法を比較した。各欄は30戦中の自動操作側の勝ち数。全戦法とも最初の釣りは安全に成功させた。合計900戦、未決着と数値異常は0件。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>自分 → 相手</th>
+<th style="text-align: right;">接近して小技連打</th>
+<th style="text-align: right;">接近して強打反復</th>
+<th style="text-align: right;">打撃と防御を使い分ける</th>
+<th style="text-align: right;">左の戦法に釣りを加える</th>
+<th style="text-align: right;">固有技を繰り返す</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>マグロ → ハリセンボン</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>マグロ → マンボウ</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>ハリセンボン → マグロ</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>ハリセンボン → マンボウ</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>マンボウ → マグロ</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>マンボウ → ハリセンボン</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td><strong>計 / 180</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;"><strong>13</strong></td>
+<td style="text-align: right;"><strong>128</strong></td>
+<td style="text-align: right;"><strong>143</strong></td>
+<td style="text-align: right;"><strong>1</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>調整前は打撃と防御だけで119勝、糸を加えると111勝。引き寄せが強すぎて魚がすれ違うケースを減らし、追撃までの猶予を延ばした。併せてCPUの行動とマンボウの防御を変更した。最終版では糸を加えると15勝増加したが、組み合わせによっては差がない。</p>
+<p>自動操作はゲーム内部の距離や相手の技の状態を直接読める。表は特定の操作手順の比較で、人間の勝率・好み・対人戦での強さを示すものではない。特に初見で糸を緩める判断が間に合うか、マンボウの反撃猶予は適切かは、実際のプレイヤーで検証したい点。</p>
+<h2>動作確認と素材</h2>
+<p>Chromeでキーボード入力を自動化し、投げ分け、黄色での釣り上げ、合わせ打ち、糸への反撃、一人用の勝敗・脱出、二人対戦の2P勝利、決まり手の再生・途中終了、魚交代と再戦を確認した。スマートフォンとゲームパッドの実機確認は未実施。</p>
+<p>魚は提供フォルダの Polyy.AI「3D Fish Pack」（CC0 1.0）を使用。3Dモデルを変形させて角度を変えながら事前に描画し、ゲーム内でアニメーション表示している。船、港、打撃演出はCanvasで描画。音楽・効果音はWeb Audioで合成する。</p><footer><a href="../codex.html">海福丸の決闘のページへ</a></footer></main>
+</body></html>

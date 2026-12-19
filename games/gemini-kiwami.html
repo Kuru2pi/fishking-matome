@@ -1,0 +1,4332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>極・フィシュキング ―活け造り黙示録―</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sumi: #0D1015;
+    --sumi-panel: rgba(13, 16, 21, 0.84);
+    --sumi-panel-strong: rgba(11, 14, 19, 0.94);
+    --aitetsu: #18222D;
+    --hinoki: #C8B28E;
+    --shironeri: #F2EFE9;
+    --shironeri-dim: rgba(242, 239, 233, 0.68);
+    --shuin: #B8332A;
+    --kohaku: #C98A2C;
+    --shioao: #3A7CA5;
+    --border-fine: rgba(200, 178, 142, 0.28);
+    --font-main: 'Zen Kaku Gothic New', 'Noto Sans JP', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--sumi);
+    color: var(--shironeri);
+    font-family: var(--font-main);
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #game-canvas {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+    z-index: 0;
+  }
+
+  .overlay {
+    position: fixed; inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    display: none;
+  }
+  .overlay.active { display: flex; }
+  .interactive { pointer-events: auto; }
+
+  /* Subtle vignette keeping center crisp */
+  #vignette {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 58%, rgba(8,10,14,0.48) 100%);
+  }
+
+  /* Top right quiet utility buttons */
+  #utility-bar {
+    position: fixed; top: 16px; right: 16px; z-index: 40;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .util-btn {
+    background: var(--sumi-panel);
+    color: var(--shironeri-dim);
+    border: 1px solid var(--border-fine);
+    padding: 6px 12px;
+    font-family: var(--font-main);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: color 0.16s, border-color 0.16s, background 0.16s;
+  }
+  .util-btn:hover { color: var(--shironeri); border-color: var(--hinoki); background: rgba(24,34,45,0.92); }
+
+  /* TITLE SCREEN */
+  #screen-title {
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px 56px 40px;
+    background: linear-gradient(90deg, rgba(13,16,21,0.88) 0%, rgba(13,16,21,0.52) 48%, rgba(13,16,21,0.08) 100%);
+  }
+  .title-brand {
+    max-width: 520px;
+  }
+  .title-eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.34em;
+    color: var(--hinoki);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .title-eyebrow::before {
+    content: ""; width: 28px; height: 1px; background: var(--hinoki); display: inline-block;
+  }
+  .title-main {
+    font-size: clamp(38px, 5.2vw, 64px);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.08;
+    color: var(--shironeri);
+  }
+  .title-sub {
+    margin-top: 8px;
+    font-size: 16px;
+    letter-spacing: 0.24em;
+    color: var(--shironeri-dim);
+    font-weight: 400;
+  }
+  .title-tagline {
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--hinoki);
+    letter-spacing: 0.08em;
+    line-height: 1.7;
+  }
+
+  .title-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 312px;
+  }
+  .menu-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background: var(--sumi-panel);
+    border: 1px solid rgba(200,178,142,0.18);
+    color: var(--shironeri-dim);
+    font-family: var(--font-main);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+  .menu-item.hero-item {
+    border-left: 3px solid var(--shuin);
+  }
+  .menu-item.selected, .menu-item:hover {
+    background: rgba(24, 34, 45, 0.94);
+    border-color: var(--hinoki);
+    color: var(--shironeri);
+    transform: translateX(4px);
+  }
+  .menu-item.selected::after {
+    content: "●";
+    color: var(--shuin);
+    font-size: 9px;
+  }
+  .menu-note {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--hinoki);
+    font-weight: 400;
+  }
+  .title-footer {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    font-size: 11px; color: var(--shironeri-dim); letter-spacing: 0.08em;
+  }
+
+  /* SELECT SCREEN */
+  #screen-select {
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 32px 44px 32px;
+    background: linear-gradient(180deg, rgba(13,16,21,0.72) 0%, rgba(13,16,21,0.18) 38%, rgba(13,16,21,0.82) 100%);
+  }
+  .select-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 1px solid var(--border-fine);
+    padding-bottom: 12px;
+  }
+  .select-title { font-size: 24px; letter-spacing: 0.16em; font-weight: 700; }
+  .select-meta { font-size: 12px; color: var(--hinoki); letter-spacing: 0.1em; }
+  .select-bottom {
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .select-info-row {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: end;
+  }
+  .fighter-card {
+    background: var(--sumi-panel);
+    border: 1px solid var(--border-fine);
+    padding: 16px 20px;
+    min-height: 116px;
+  }
+  .fighter-card.p1 { border-left: 3px solid var(--shioao); }
+  .fighter-card.p2 { border-right: 3px solid var(--shuin); text-align: right; }
+  .fc-slot { font-size: 11px; letter-spacing: 0.2em; color: var(--hinoki); margin-bottom: 4px; }
+  .fc-name { font-size: 22px; font-weight: 700; letter-spacing: 0.12em; }
+  .fc-type { font-size: 12px; color: var(--kohaku); margin-top: 2px; letter-spacing: 0.08em; }
+  .fc-desc { font-size: 12px; color: var(--shironeri-dim); margin-top: 8px; line-height: 1.55; }
+
+  .roster-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+  }
+  .roster-cell {
+    background: var(--sumi-panel);
+    border: 1px solid rgba(200,178,142,0.2);
+    padding: 10px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .roster-cell:hover { border-color: var(--hinoki); }
+  .roster-cell.sel-p1 { border-color: var(--shioao); background: rgba(58,124,165,0.22); }
+  .roster-cell.sel-p2 { border-color: var(--shuin); background: rgba(184,51,42,0.22); }
+  .roster-cell.sel-both { border-color: var(--kohaku); background: rgba(201,138,44,0.22); }
+  .rc-name { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; }
+  .rc-tag { font-size: 10px; color: var(--shironeri-dim); margin-top: 3px; }
+  .rc-mark { font-size: 10px; color: var(--hinoki); margin-top: 4px; min-height: 14px; letter-spacing: 0.1em; }
+
+  .select-actions {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  .stage-picker {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  }
+  .pill-btn {
+    background: var(--sumi-panel);
+    border: 1px solid rgba(200,178,142,0.24);
+    color: var(--shironeri-dim);
+    padding: 7px 12px;
+    font-family: var(--font-main);
+    font-size: 12px;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+  }
+  .pill-btn.active { border-color: var(--hinoki); color: var(--shironeri); background: rgba(200,178,142,0.16); }
+  .primary-btn {
+    background: var(--shuin);
+    border: 1px solid #d45249;
+    color: var(--shironeri);
+    padding: 11px 32px;
+    font-family: var(--font-main);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .primary-btn:hover { background: #cb3c32; }
+  .ghost-btn {
+    background: var(--sumi-panel);
+    border: 1px solid var(--border-fine);
+    color: var(--shironeri);
+    padding: 10px 20px;
+    font-family: var(--font-main);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+  }
+  .ghost-btn:hover { border-color: var(--hinoki); }
+
+  /* HUD (BATTLE) */
+  #screen-hud {
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 28px 16px;
+  }
+  .hud-top {
+    display: grid;
+    grid-template-columns: 1fr 128px 1fr;
+    gap: 16px;
+    align-items: start;
+    padding-right: 120px;
+  }
+  .hud-fighter {
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .hud-name-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 13px; letter-spacing: 0.1em;
+  }
+  .hud-fighter.p2 .hud-name-row { flex-direction: row-reverse; }
+  .hud-name { font-weight: 700; font-size: 15px; }
+  .hud-price {
+    font-size: 12px; color: var(--kohaku); letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
+  }
+  .hp-wrap {
+    position: relative;
+    height: 16px;
+    background: rgba(13,16,21,0.88);
+    border: 1px solid var(--border-fine);
+    overflow: hidden;
+  }
+  .hp-dry {
+    position: absolute; top: 0; bottom: 0;
+    background: rgba(180, 178, 172, 0.36);
+    pointer-events: none;
+  }
+  .hp-wrap.p1 .hp-dry { right: 0; }
+  .hp-wrap.p2 .hp-dry { left: 0; }
+  .hp-fill {
+    position: absolute; top: 0; bottom: 0;
+    transition: width 0.08s linear;
+  }
+  .hp-wrap.p1 .hp-fill { left: 0; background: var(--shioao); }
+  .hp-wrap.p2 .hp-fill { right: 0; background: var(--shuin); }
+  .hp-fill.danger { background: #d47a32 !important; }
+  /* Release threshold line (45% HP) */
+  .hp-release-mark {
+    position: absolute; top: -1px; bottom: -1px; width: 2px;
+    background: rgba(242,239,233,0.85);
+    z-index: 3;
+  }
+  .hp-wrap.p1 .hp-release-mark { left: 45%; }
+  .hp-wrap.p2 .hp-release-mark { right: 45%; }
+
+  .sp-line-wrap {
+    height: 3px;
+    background: rgba(13,16,21,0.75);
+    position: relative;
+    overflow: hidden;
+  }
+  .sp-line-fill {
+    position: absolute; top: 0; bottom: 0;
+    background: var(--shironeri-dim);
+    transition: width 0.08s linear;
+  }
+  .sp-line-wrap.p1 .sp-line-fill { left: 0; }
+  .sp-line-wrap.p2 .sp-line-fill { right: 0; }
+  .sp-line-fill.ready { background: var(--kohaku); }
+
+  .hud-status-chips {
+    display: flex; gap: 6px; min-height: 18px;
+    font-size: 11px; letter-spacing: 0.08em;
+  }
+  .hud-fighter.p2 .hud-status-chips { justify-content: flex-end; }
+  .chip {
+    background: var(--sumi-panel);
+    border: 1px solid var(--border-fine);
+    padding: 1px 7px;
+    color: var(--hinoki);
+  }
+  .chip.alert { border-color: var(--shuin); color: #f0a19b; }
+  .chip.wet { border-color: var(--shioao); color: #9ecce8; }
+
+  .hud-center {
+    text-align: center;
+    background: var(--sumi-panel);
+    border: 1px solid var(--border-fine);
+    padding: 6px 8px;
+  }
+  .hud-stage { font-size: 10px; color: var(--hinoki); letter-spacing: 0.14em; }
+  .hud-timer { font-size: 24px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .hud-wave { font-size: 10px; color: var(--shironeri-dim); letter-spacing: 0.1em; margin-top: 2px; }
+
+  #hud-banner {
+    align-self: center;
+    text-align: center;
+    min-height: 60px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+  }
+  .banner-main {
+    font-size: clamp(28px, 4.2vw, 48px);
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: var(--shironeri);
+    text-shadow: 0 2px 18px rgba(0,0,0,0.75);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .banner-main.show { opacity: 1; transform: translateY(0); }
+  .banner-sub {
+    font-size: 14px;
+    letter-spacing: 0.16em;
+    color: var(--hinoki);
+    margin-top: 6px;
+    text-shadow: 0 1px 10px rgba(0,0,0,0.85);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .banner-sub.show { opacity: 1; }
+
+  #hud-dialogue {
+    align-self: center;
+    max-width: 720px;
+    width: 100%;
+    text-align: center;
+    margin-bottom: 12px;
+    opacity: 0;
+    transition: opacity 0.28s;
+  }
+  #hud-dialogue.show { opacity: 1; }
+  .dlg-box {
+    display: inline-block;
+    background: var(--sumi-panel-strong);
+    border: 1px solid var(--border-fine);
+    border-left: 3px solid var(--hinoki);
+    padding: 12px 24px;
+    text-align: left;
+  }
+  .dlg-speaker { font-size: 11px; color: var(--hinoki); letter-spacing: 0.18em; margin-bottom: 4px; }
+  .dlg-text { font-size: 17px; letter-spacing: 0.08em; line-height: 1.5; }
+
+  .hud-bottom {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    font-size: 11px; color: var(--shironeri-dim); letter-spacing: 0.06em;
+  }
+  .key-hint {
+    background: rgba(13,16,21,0.68);
+    border: 1px solid rgba(200,178,142,0.16);
+    padding: 5px 10px;
+  }
+  .key-hint b { color: var(--hinoki); font-weight: 500; }
+
+  /* FISHING HUD */
+  #screen-fishing {
+    flex-direction: column; justify-content: space-between;
+    padding: 24px 36px;
+  }
+  .fish-top {
+    display: flex; justify-content: space-between; align-items: flex-start; padding-right: 120px;
+  }
+  .fish-panel {
+    background: var(--sumi-panel);
+    border: 1px solid var(--border-fine);
+    padding: 12px 18px;
+  }
+  .fish-prompt {
+    align-self: center;
+    background: var(--sumi-panel-strong);
+    border: 1px solid var(--border-fine);
+    padding: 12px 24px;
+    text-align: center;
+    font-size: 16px;
+    letter-spacing: 0.12em;
+  }
+
+  /* MODAL SCREENS (Oshinagaki, Result, Pause, Settings, Records, Readme, Epilogue) */
+  .modal-screen {
+    justify-content: center;
+    align-items: center;
+    background: rgba(10, 12, 16, 0.78);
+    padding: 24px;
+  }
+  .modal-screen.transparent-bg {
+    background: linear-gradient(180deg, rgba(10,12,16,0.18) 0%, rgba(10,12,16,0.68) 100%);
+    align-items: flex-end;
+    padding-bottom: 42px;
+  }
+  .card {
+    background: var(--sumi-panel-strong);
+    border: 1px solid var(--border-fine);
+    padding: 32px 38px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 86vh;
+    overflow-y: auto;
+  }
+  .card.wide { max-width: 820px; }
+  .card-title {
+    font-size: 22px; font-weight: 700; letter-spacing: 0.18em;
+    color: var(--shironeri);
+    border-bottom: 1px solid var(--border-fine);
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .card-sub { font-size: 12px; color: var(--hinoki); letter-spacing: 0.1em; font-weight: 400; }
+
+  /* Oshinagaki */
+  .oshinagaki-list {
+    display: flex; flex-direction: column; gap: 10px; margin: 16px 0 22px;
+  }
+  .oshinagaki-row {
+    display: grid; grid-template-columns: 76px 1fr 120px 64px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid rgba(200,178,142,0.16);
+    background: rgba(24,34,45,0.45);
+  }
+  .oshinagaki-row.current {
+    border-color: var(--hinoki);
+    background: rgba(200,178,142,0.12);
+  }
+  .oshinagaki-row.done { opacity: 0.56; }
+  .seal-done {
+    display: inline-block;
+    border: 1.5px solid var(--shuin);
+    color: var(--shuin);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 2px 6px;
+    text-align: center;
+    letter-spacing: 0.1em;
+  }
+
+  /* Records & Settings */
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px;
+  }
+  .stat-box {
+    background: rgba(24,34,45,0.55);
+    border: 1px solid rgba(200,178,142,0.18);
+    padding: 12px 16px;
+  }
+  .stat-label { font-size: 11px; color: var(--hinoki); letter-spacing: 0.12em; }
+  .stat-val { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+  .setting-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid rgba(200,178,142,0.12);
+    gap: 16px;
+  }
+  .setting-row label { font-size: 14px; letter-spacing: 0.08em; }
+  .setting-row input[type="range"] { width: 180px; accent-color: var(--hinoki); }
+
+  .btn-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 22px; flex-wrap: wrap; }
+  .btn-row.center { justify-content: center; }
+
+  /* Result compact overlay over 3D Funamori */
+  .result-box {
+    background: var(--sumi-panel-strong);
+    border: 1px solid var(--border-fine);
+    border-top: 2px solid var(--shuin);
+    padding: 22px 34px;
+    max-width: 720px;
+    width: 100%;
+    text-align: center;
+  }
+  .result-kicker { font-size: 12px; color: var(--hinoki); letter-spacing: 0.22em; }
+  .result-head { font-size: 28px; font-weight: 700; letter-spacing: 0.18em; margin: 6px 0; }
+  .result-dish { font-size: 14px; color: var(--kohaku); letter-spacing: 0.12em; margin-bottom: 10px; }
+  .result-quote { font-size: 15px; color: var(--shironeri-dim); letter-spacing: 0.08em; margin-bottom: 16px; }
+
+  /* Epilogue calm full sumi */
+  #screen-epilogue {
+    background: var(--sumi);
+    flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 40px;
+  }
+  .epi-line {
+    font-size: 19px; letter-spacing: 0.14em; line-height: 2.1;
+    color: var(--shironeri); max-width: 660px;
+  }
+  .epi-meta { font-size: 13px; color: var(--hinoki); margin-top: 24px; letter-spacing: 0.12em; }
+
+  /* Readme table */
+  .doc-table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 12px; }
+  .doc-table th, .doc-table td {
+    border: 1px solid rgba(200,178,142,0.22);
+    padding: 6px 10px; text-align: left; vertical-align: top;
+  }
+  .doc-table th { background: rgba(24,34,45,0.8); color: var(--hinoki); letter-spacing: 0.08em; }
+  .doc-h3 { font-size: 14px; color: var(--hinoki); letter-spacing: 0.12em; margin: 16px 0 6px; }
+  .doc-p { font-size: 12px; line-height: 1.7; color: var(--shironeri-dim); }
+
+  #fallback-error {
+    position: fixed; inset: 0; z-index: 99;
+    display: none; justify-content: center; align-items: center;
+    background: var(--sumi); color: var(--shironeri); padding: 32px;
+  }
+  #flash-layer {
+    position: fixed; inset: 0; z-index: 8; pointer-events: none;
+    background: #ffffff; opacity: 0; transition: opacity 0.08s ease-out;
+  }
+</style>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+<div id="vignette"></div>
+<div id="flash-layer"></div>
+
+<div id="utility-bar">
+  <button class="util-btn" id="btn-shot" title="画面をPNG保存">撮影</button>
+  <button class="util-btn" id="btn-readme-open">遊び方・仕様</button>
+  <button class="util-btn" id="btn-mute">音: 入</button>
+</div>
+
+<!-- TITLE -->
+<div id="screen-title" class="overlay active">
+  <div class="title-brand">
+    <div class="title-eyebrow">3D 魚類立体格闘</div>
+    <h1 class="title-main">極・フィシュキング</h1>
+    <div class="title-sub">― 活け造り黙示録 ―</div>
+    <div class="title-tagline">真顔の魚が、傾く甲板で、時価を競って殴り合う。<br>値が上がるほど、海へは帰れない。</div>
+  </div>
+  <div class="title-menu interactive" id="title-menu"></div>
+  <div class="title-footer">
+    <div>上下キー / W・S で選択　Enter で決定（ふたりで対戦は Enter 3回で即開戦）</div>
+    <div>Esc ポーズ ／ 完全プロシージャル3D生成</div>
+  </div>
+</div>
+
+<!-- CHARACTER SELECT -->
+<div id="screen-select" class="overlay interactive">
+  <div class="select-header">
+    <div>
+      <div class="select-title" id="select-heading">魚を選ぶ</div>
+      <div class="select-meta" id="select-sub">1P: A/D（左右） Enter で確定 ／ 2P: ←/→</div>
+    </div>
+    <button class="ghost-btn" id="btn-select-back">戻る</button>
+  </div>
+  <div class="select-bottom">
+    <div class="select-info-row">
+      <div class="fighter-card p1" id="card-p1"></div>
+      <div style="text-align:center;color:var(--hinoki);letter-spacing:0.2em;font-size:13px;padding-bottom:24px;">対</div>
+      <div class="fighter-card p2" id="card-p2"></div>
+    </div>
+    <div class="roster-grid" id="roster-grid"></div>
+    <div class="select-actions">
+      <div class="stage-picker" id="stage-picker"></div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="pill-btn" id="btn-cpu-toggle" style="display:none;"></button>
+        <button class="primary-btn" id="btn-start-match">開戦</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BATTLE HUD -->
+<div id="screen-hud" class="overlay">
+  <div class="hud-top">
+    <div class="hud-fighter p1">
+      <div class="hud-name-row">
+        <span class="hud-name" id="hud-p1-name">クロマグロ</span>
+        <span class="hud-price" id="hud-p1-price">時価 ¥1,800/kg</span>
+      </div>
+      <div class="hp-wrap p1">
+        <div class="hp-fill" id="hud-p1-hp" style="width:100%"></div>
+        <div class="hp-dry" id="hud-p1-dry" style="width:0%"></div>
+        <div class="hp-release-mark" title="これ未満で場外出荷（リリース即死）"></div>
+      </div>
+      <div class="sp-line-wrap p1"><div class="sp-line-fill" id="hud-p1-sp" style="width:0%"></div></div>
+      <div class="hud-status-chips" id="hud-p1-chips"></div>
+    </div>
+
+    <div class="hud-center">
+      <div class="hud-stage" id="hud-stage">いけすの前</div>
+      <div class="hud-timer" id="hud-timer">99</div>
+      <div class="hud-wave" id="hud-wave">凪</div>
+    </div>
+
+    <div class="hud-fighter p2">
+      <div class="hud-name-row">
+        <span class="hud-name" id="hud-p2-name">ハリセンボン</span>
+        <span class="hud-price" id="hud-p2-price">時価 ¥1,800/kg</span>
+      </div>
+      <div class="hp-wrap p2">
+        <div class="hp-fill" id="hud-p2-hp" style="width:100%"></div>
+        <div class="hp-dry" id="hud-p2-dry" style="width:0%"></div>
+        <div class="hp-release-mark" title="これ未満で場外出荷（リリース即死）"></div>
+      </div>
+      <div class="sp-line-wrap p2"><div class="sp-line-fill" id="hud-p2-sp" style="width:0%"></div></div>
+      <div class="hud-status-chips" id="hud-p2-chips"></div>
+    </div>
+  </div>
+
+  <div id="hud-banner">
+    <div class="banner-main" id="banner-main"></div>
+    <div class="banner-sub" id="banner-sub"></div>
+  </div>
+
+  <div>
+    <div id="hud-dialogue">
+      <div class="dlg-box">
+        <div class="dlg-speaker" id="dlg-speaker"></div>
+        <div class="dlg-text" id="dlg-text"></div>
+      </div>
+    </div>
+    <div class="hud-bottom">
+      <div class="key-hint" id="hud-hint-p1"><b>WASD</b> 移動　<b>F</b> 尾ビレ連撃　<b>G</b> 魚雷突進　<b>H</b> 必殺1　<b>C</b> 必殺2　<b>T</b> 生態奥義　<b>R/Shift</b> 受け流し　<b>V</b> 投げ　<b>Space</b> 跳ね</div>
+      <div class="key-hint" id="hud-hint-p2"><b>↑←↓→</b> 移動　<b>J/K/L/M/I</b> 技　<b>U</b> 受け流し　<b>N</b> 投げ　<b>O</b> 跳ね</div>
+    </div>
+  </div>
+</div>
+
+<!-- FISHING HUD -->
+<div id="screen-fishing" class="overlay">
+  <div class="fish-top">
+    <div class="fish-panel">
+      <div class="stat-label">釣ってたたかう ― 制限時間</div>
+      <div class="stat-val" id="fish-timer">60.0 秒</div>
+    </div>
+    <div class="fish-panel" style="min-width:260px;">
+      <div class="stat-label">釣果チーム（最大3匹・大物ほど強化）</div>
+      <div id="fish-caught-list" style="margin-top:6px;font-size:13px;line-height:1.6;">まだ釣れていません</div>
+    </div>
+  </div>
+  <div class="fish-prompt" id="fish-prompt">WASD / 矢印でウキを狙い、Space / F / クリック で投げる</div>
+</div>
+
+<!-- OSHINAGAKI (STORY MENU) -->
+<div id="screen-oshinagaki" class="overlay modal-screen interactive">
+  <div class="card">
+    <div class="card-title">
+      <span>おしながき</span>
+      <span class="card-sub" id="oshi-sub">活け造り黙示録 ― さしみにされたくない</span>
+    </div>
+    <div class="doc-p" id="oshi-quote" style="margin-bottom:10px;color:var(--shironeri);font-size:14px;"></div>
+    <div class="oshinagaki-list" id="oshi-list"></div>
+    <div class="btn-row">
+      <button class="ghost-btn" id="btn-oshi-quit">タイトルへ</button>
+      <button class="primary-btn" id="btn-oshi-go">次の幕へ</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT OVER 3D FUNAMORI -->
+<div id="screen-result" class="overlay modal-screen transparent-bg interactive">
+  <div class="result-box">
+    <div class="result-kicker" id="res-kicker">勝敗決着</div>
+    <div class="result-head" id="res-head">出荷完了</div>
+    <div class="result-dish" id="res-dish">本日の品書き：姿造り</div>
+    <div class="result-quote" id="res-quote">「……止まった。」</div>
+    <div class="btn-row center" id="res-btns"></div>
+  </div>
+</div>
+
+<!-- EPILOGUE -->
+<div id="screen-epilogue" class="overlay interactive">
+  <div class="epi-line" id="epi-line"></div>
+  <div class="epi-meta" id="epi-meta"></div>
+  <div class="btn-row center" style="margin-top:32px;">
+    <button class="primary-btn" id="btn-epi-title">タイトルへ戻る</button>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div id="screen-pause" class="overlay modal-screen interactive">
+  <div class="card" style="max-width:440px;text-align:center;">
+    <div class="card-title" style="justify-content:center;">一時停止</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="primary-btn" id="btn-pause-resume">続ける</button>
+      <button class="ghost-btn" id="btn-pause-settings">せってい</button>
+      <button class="ghost-btn" id="btn-pause-readme">操作・技表を見る</button>
+      <button class="ghost-btn" id="btn-pause-title">タイトルへ戻る</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="screen-settings" class="overlay modal-screen interactive">
+  <div class="card" style="max-width:540px;">
+    <div class="card-title"><span>せってい</span><span class="card-sub">自動保存</span></div>
+    <div class="setting-row"><label>全体音量</label><input type="range" id="set-master" min="0" max="100"></div>
+    <div class="setting-row"><label>効果音</label><input type="range" id="set-se" min="0" max="100"></div>
+    <div class="setting-row"><label>環境音（波）</label><input type="range" id="set-amb" min="0" max="100"></div>
+    <div class="setting-row"><label>CPUの強さ</label><select id="set-cpu" class="pill-btn"><option value="0">見習い</option><option value="1">板前</option><option value="2">親方</option></select></div>
+    <div class="setting-row"><label>戦いの速さ</label><select id="set-speed" class="pill-btn"><option value="0.82">ゆっくり</option><option value="1.0">ふつう</option><option value="1.2">はやい</option></select></div>
+    <div class="setting-row"><label>画面のゆれ</label><select id="set-shake" class="pill-btn"><option value="0">なし</option><option value="0.5">ひかえめ</option><option value="1.0">ふつう</option></select></div>
+    <div class="btn-row"><button class="primary-btn" id="btn-settings-close">閉じる</button></div>
+  </div>
+</div>
+
+<!-- RECORDS -->
+<div id="screen-records" class="overlay modal-screen interactive">
+  <div class="card">
+    <div class="card-title"><span>きろく</span><span class="card-sub">ブラウザ保存</span></div>
+    <div class="stat-grid" id="records-grid"></div>
+    <div class="doc-p" id="records-cleared"></div>
+    <div class="btn-row">
+      <button class="ghost-btn" id="btn-records-reset">記録を消す</button>
+      <button class="primary-btn" id="btn-records-close">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- README / SPEC MODAL -->
+<div id="screen-readme" class="overlay modal-screen interactive">
+  <div class="card wide">
+    <div class="card-title"><span>遊び方・技表・ライセンス</span><span class="card-sub">極・フィシュキング</span></div>
+    <div class="doc-h3">1. 操作一覧（キーボード / ゲームパッド対応）</div>
+    <table class="doc-table">
+      <tr><th>操作</th><th>1P（1人用は矢印・JKL等も併用可）</th><th>2P</th><th>効果</th></tr>
+      <tr><td>立体移動</td><td>W / A / S / D</td><td>↑ / ← / ↓ / →</td><td>傾く甲板をぬめり滑走</td></tr>
+      <tr><td>跳ね（ジャンプ）</td><td>Space</td><td>O</td><td>空中回避・飛び込み</td></tr>
+      <tr><td>弱（尾ビレ連撃）</td><td>F</td><td>J</td><td>3段コンボ・隙が小さい</td></tr>
+      <tr><td>強（魚雷突進）</td><td>G</td><td>K</td><td>踏み込み吹き飛ばし・クロカジキは刺さる</td></tr>
+      <tr><td>必殺1</td><td>H</td><td>L</td><td>固有生態技（水鉄砲・突進・閃光等）</td></tr>
+      <tr><td>必殺2</td><td>C（または Shift+H）</td><td>M（または Shift+L）</td><td>膨張・放電・丸のみ・水撒き・日向ぼっこ</td></tr>
+      <tr><td>超必殺（生態奥義）</td><td>T</td><td>I</td><td>気迫MAXで発動（卵3億個・大回遊等）</td></tr>
+      <tr><td>ガード／受け流し</td><td>R / Left Shift</td><td>U / Right Shift</td><td>直前入力でジャスト受け流し＆時価高騰</td></tr>
+      <tr><td>投げ</td><td>V（または F+G同時）</td><td>N（または J+K同時）</td><td>近距離で放り投げる</td></tr>
+    </table>
+    <div class="doc-h3">2. 甲板の五大ルール＋再構築システム</div>
+    <p class="doc-p">
+      ・<b>出荷完了（リリース即死）</b>：体力が白線（45%）未満の魚を左右の氷トロ箱を越えて海へ落とすと即勝利。<br>
+      ・<b>鮮度統合ゲージ</b>：陸の上では白灰色の乾燥が右端から侵食し最大体力が減少。甲板の水たまりで回復。<br>
+      ・<b>大波と水たまり</b>：大波が来ると甲板が左右に大きく傾き魚が滑る。引いた後に水たまりが残る。<br>
+      ・<b>ビチビチ</b>：ダウン中は甲板で跳ね続け、船べり際なら自爆落下する事故が起きる。<br>
+      ・<b>時価総額オークション</b>：コンボや受け流しで「¥/kg」が高騰。ストーリー最終幕ではこの値が悲劇を呼ぶ。
+    </p>
+    <div class="doc-h3">3. 魚 7 種の固有生態と技</div>
+    <table class="doc-table" id="readme-fish-table"></table>
+    <div class="doc-h3">4. 素材・ライセンス</div>
+    <p class="doc-p">
+      ・3Dモデル・鱗テクスチャ・水面・効果音・環境音：すべてコード内プロシージャル生成（自作 / CC0相当）。<br>
+      ・3D描画ライブラリ：Three.js r128（MIT License / jsDelivr・cdnjs CDN読み込み）。<br>
+      ・書体：Zen Kaku Gothic New / Noto Sans JP（SIL Open Font License 1.1 / Google Fonts）。
+    </p>
+    <div class="btn-row"><button class="primary-btn" id="btn-readme-close">閉じる</button></div>
+  </div>
+</div>
+
+<div id="fallback-error">
+  <div class="card" style="text-align:center;">
+    <div class="card-title" style="justify-content:center;">3Dライブラリの読み込みに失敗しました</div>
+    <p class="doc-p">Three.js（CDN）の取得には初回のみインターネット接続が必要です。<br>接続を確認のうえ、ページを再読み込みしてください。</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';document.head.appendChild(s);"></script>
+<script>
+(() => {
+"use strict";
+
+if (typeof THREE === "undefined") {
+  document.getElementById("fallback-error").style.display = "flex";
+  return;
+}
+
+/* =====================================================================
+   1. DATA: FISHES / STAGES / STORY
+   ===================================================================== */
+const DECK_HALF_X = 8.4;
+const DECK_HALF_Z = 5.2;
+const RELEASE_X = 8.65;
+const RELEASE_THRESHOLD = 0.45; // 体力45%未満で船べりストッパー解除
+
+const FISH_SPECS = [
+  {
+    id: "maguro", name: "クロマグロ", short: "マグロ", type: "スピード・慣性",
+    hp: 940, speed: 9.8, weight: 1.0, size: 1.18, basePrice: 18000,
+    desc: "止まると乾燥が2.5倍速く弱る。走り続けるほど速度・攻撃が最大1.45倍。",
+    gimmick: "回遊慣性", sp1Name: "魚雷突進", sp2Name: "対空突き上げ", ultName: "大回遊",
+    lineIntro: "止まったら、死ぬ。",
+    lineLose: "……止まった。",
+    lineEnd: "まだ、止まっていない。",
+    sashimiColor: 0xc23836, baseLengthCm: 195
+  },
+  {
+    id: "kajiki", name: "クロカジキ", short: "クロカジキ", type: "突撃・一撃必殺",
+    hp: 980, speed: 8.8, weight: 1.05, size: 1.24, basePrice: 14500,
+    desc: "長い吻（ツノ）による超長距離突撃。大振りを外すと甲板に突き刺さり悶絶する。",
+    gimmick: "吻突き刺し", sp1Name: "長槍刺突", sp2Name: "跳躍串刺し", ultName: "黒潮貫通",
+    lineIntro: "このツノは、折れない。",
+    lineLose: "……抜けないままだった。",
+    lineEnd: "真っ直ぐ、帰った。",
+    sashimiColor: 0xd98572, baseLengthCm: 240
+  },
+  {
+    id: "harisenbon", name: "ハリセンボン", short: "ハリセンボン", type: "毒・重量反射",
+    hp: 1040, speed: 6.8, weight: 1.2, size: 1.05, basePrice: 4200,
+    desc: "膨らむと巨大トゲ球化し、投げ・出荷無効＋接触した相手にトゲ反射＆毒。",
+    gimmick: "膨張反射", sp1Name: "毒の弾", sp2Name: "ふくらむ", ultName: "針千本乱舞",
+    lineIntro: "針千本、飲ますぞ。",
+    lineLose: "……本当は、三百五十本だ。",
+    lineEnd: "三百五十本、ぜんぶ無事だった。",
+    sashimiColor: 0xe8dfd1, baseLengthCm: 48
+  },
+  {
+    id: "unagi", name: "デンキウナギ", short: "デンキウナギ", type: "電気・水たまり制圧",
+    hp: 960, speed: 7.4, weight: 0.95, size: 1.15, basePrice: 6800,
+    desc: "水たまり上の相手へ放電が甲板の端から端まで瞬時に通電し感電スタン。",
+    gimmick: "水で通電", sp1Name: "電気の弾", sp2Name: "周囲放電", ultName: "高圧電撃光線",
+    lineIntro: "言っておくが、ウナギではない。",
+    lineLose: "……たれを、ぬるな。",
+    lineEnd: "海は、しょっぱかった。淡水魚だった。",
+    sashimiColor: 0xd4b996, baseLengthCm: 155
+  },
+  {
+    id: "manbo", name: "マンボウ", short: "マンボウ", type: "超体力・物量",
+    hp: 1380, speed: 5.5, weight: 1.55, size: 1.38, basePrice: 3600,
+    desc: "最大体力だが短時間に強打されると腹を上にして気絶。奥義は圧巻の卵3億個。",
+    gimmick: "すぐ気絶", sp1Name: "巨体プレス", sp2Name: "ひなたぼっこ", ultName: "卵 3 億個",
+    lineIntro: "三億個の卵で、残ったのは おれだけだ。",
+    lineLose: "……やっぱり、死んだ。",
+    lineEnd: "着水の衝撃で、死んだ。",
+    sashimiColor: 0xebe6dc, baseLengthCm: 210
+  },
+  {
+    id: "teppou", name: "テッポウウオ", short: "テッポウウオ", type: "狙撃・水生成",
+    hp: 910, speed: 7.9, weight: 0.85, size: 0.96, basePrice: 2800,
+    desc: "水鉄砲が空中の相手に当たると必ず叩き落とす。着弾地に水たまりを生成。",
+    gimmick: "撃ち落とし", sp1Name: "高速水鉄砲", sp2Name: "甲板水撒き", ultName: "水流一斉射撃",
+    lineIntro: "一発で、落とす。",
+    lineLose: "……弾切れだ。ここには、水がない。",
+    lineEnd: "弾は、いくらでもあった。",
+    sashimiColor: 0xd9dce0, baseLengthCm: 36
+  },
+  {
+    id: "ankou", name: "チョウチンアンコウ", short: "アンコウ", type: "つかみ・丸のみ",
+    hp: 1120, speed: 6.1, weight: 1.35, size: 1.18, basePrice: 12400,
+    desc: "発光器で目をくらませ、相手を丸のみにして腹へ格納（暴れると吐き出し）。",
+    gimmick: "丸のみ捕食", sp1Name: "閃光目くらまし", sp2Name: "丸のみ", ultName: "誘引大捕食",
+    lineIntro: "光に、集まれ。",
+    lineLose: "……明かり、消しといてくれ。",
+    lineEnd: "海の底は、暗い。明かりを つけた。",
+    sashimiColor: 0xe3cfc2, baseLengthCm: 105
+  }
+];
+
+const FISH_MAP = {};
+FISH_SPECS.forEach(f => { FISH_MAP[f.id] = f; });
+
+const STAGES = [
+  { id: "ikesu", name: "いけすの前", dish: "刺身盛り", friction: 4.4, waveFreq: 13, waveAmp: 0.17, sky: 0x263849, fog: 0x1e2c3a, lighting: "morning" },
+  { id: "ice", name: "氷の甲板", dish: "姿造り", friction: 0.95, waveFreq: 14, waveAmp: 0.15, sky: 0x2f4858, fog: 0x293f4d, lighting: "ice" },
+  { id: "storm", name: "大しけ", dish: "なめろう", friction: 3.6, waveFreq: 5.5, waveAmp: 0.27, sky: 0x131922, fog: 0x131922, lighting: "storm" },
+  { id: "night", name: "夜の甲板", dish: "炙り", friction: 4.2, waveFreq: 11, waveAmp: 0.18, sky: 0x070a10, fog: 0x080c14, lighting: "night" },
+  { id: "board", name: "まな板の上", dish: "活け造り", friction: 4.8, waveFreq: 16, waveAmp: 0.12, sky: 0x2a2f36, fog: 0x22262c, lighting: "board" }
+];
+
+/* =====================================================================
+   2. STORAGE (Persistent Records & Settings)
+   ===================================================================== */
+const DEFAULT_SETTINGS = { master: 75, se: 85, amb: 45, cpu: 1, speed: 1.0, shake: 1.0, muted: false };
+const DEFAULT_RECORDS = {
+  bestClearSec: null,
+  clearedFish: [],
+  sashimiSelf: 0,
+  sashimiEnemy: 0,
+  releases: 0,
+  maxPrice: 0,
+  maxCatchCm: 0,
+  totalMatches: 0
+};
+
+function safeLoad(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return JSON.parse(JSON.stringify(fallback));
+    return Object.assign(JSON.parse(JSON.stringify(fallback)), JSON.parse(raw));
+  } catch (e) {
+    return JSON.parse(JSON.stringify(fallback));
+  }
+}
+function safeSave(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+
+let SETTINGS = safeLoad("goku_fishking_settings_v1", DEFAULT_SETTINGS);
+let RECORDS = safeLoad("goku_fishking_records_v1", DEFAULT_RECORDS);
+
+/* =====================================================================
+   3. PROCEDURAL WEB AUDIO ENGINE
+   ===================================================================== */
+const AUDIO = (() => {
+  let ctx = null;
+  let masterGain = null, seGain = null, ambGain = null;
+  let waveOscLfo = null, noiseBuf = null;
+  let unlocked = false;
+  let ambSilent = false;
+
+  function init() {
+    if (unlocked) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      masterGain = ctx.createGain();
+      seGain = ctx.createGain();
+      ambGain = ctx.createGain();
+      seGain.connect(masterGain);
+      ambGain.connect(masterGain);
+      masterGain.connect(ctx.destination);
+
+      // 3-second noise buffer
+      const sr = ctx.sampleRate;
+      noiseBuf = ctx.createBuffer(1, sr * 3, sr);
+      const data = noiseBuf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < data.length; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + 0.03 * white) / 1.03;
+        lastOut = data[i];
+        data[i] *= 2.4;
+      }
+
+      // Ocean waves looping noise
+      const waveSrc = ctx.createBufferSource();
+      waveSrc.buffer = noiseBuf;
+      waveSrc.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 340;
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.frequency.value = 0.14;
+      lfoGain.gain.value = 210;
+      lfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
+      waveSrc.connect(filter);
+      filter.connect(ambGain);
+      waveSrc.start();
+      lfo.start();
+      waveOscLfo = lfo;
+      unlocked = true;
+      applyVolumes();
+    } catch (e) {}
+  }
+
+  function resume() {
+    init();
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+  }
+
+  function applyVolumes() {
+    if (!unlocked || !ctx) return;
+    const m = SETTINGS.muted ? 0 : SETTINGS.master / 100;
+    masterGain.gain.setTargetAtTime(m, ctx.currentTime, 0.04);
+    seGain.gain.setTargetAtTime(SETTINGS.se / 100, ctx.currentTime, 0.04);
+    ambGain.gain.setTargetAtTime((ambSilent ? 0.18 : 0.35) * (SETTINGS.amb / 100), ctx.currentTime, 0.12);
+  }
+
+  function setSilence(flag) {
+    ambSilent = flag;
+    applyVolumes();
+  }
+
+  function playNoiseBurst(dur, freq, q, gainVal) {
+    if (!unlocked || !ctx || SETTINGS.muted) return;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter();
+    f.type = "bandpass";
+    f.frequency.setValueAtTime(freq, t);
+    f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gainVal, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(seGain);
+    src.start(t, Math.random() * 1.5, dur + 0.02);
+  }
+
+  function playTone(freqStart, freqEnd, dur, type, gainVal) {
+    if (!unlocked || !ctx || SETTINGS.muted) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gainVal, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g); g.connect(seGain);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  }
+
+  return {
+    resume, applyVolumes, setSilence,
+    slap(heavy = false) {
+      playNoiseBurst(heavy ? 0.16 : 0.09, heavy ? 680 : 1200, 1.4, heavy ? 0.65 : 0.4);
+      playTone(heavy ? 180 : 280, heavy ? 48 : 85, heavy ? 0.18 : 0.09, "triangle", heavy ? 0.45 : 0.25);
+    },
+    parry() {
+      playTone(1320, 1760, 0.35, "sine", 0.35);
+      playTone(1980, 1960, 0.42, "sine", 0.2);
+      playNoiseBurst(0.05, 3200, 4, 0.18);
+    },
+    splash() {
+      playNoiseBurst(0.38, 900, 0.7, 0.55);
+      playTone(320, 90, 0.26, "sine", 0.22);
+    },
+    zap() {
+      playTone(880, 160, 0.14, "sawtooth", 0.26);
+      playTone(1240, 260, 0.18, "square", 0.16);
+      playNoiseBurst(0.18, 2800, 1.8, 0.35);
+    },
+    squirt() {
+      playNoiseBurst(0.14, 1800, 1.6, 0.42);
+      playTone(620, 240, 0.14, "sine", 0.22);
+    },
+    knifeSwoosh() {
+      playNoiseBurst(0.18, 2200, 2.2, 0.3);
+      playTone(540, 120, 0.16, "sawtooth", 0.12);
+    },
+    knifeThunk() {
+      playTone(140, 38, 0.28, "triangle", 0.62);
+      playNoiseBurst(0.11, 520, 1.1, 0.5);
+    },
+    billStuck() {
+      playTone(210, 62, 0.22, "triangle", 0.55);
+      playNoiseBurst(0.08, 420, 2.0, 0.45);
+    },
+    taiko() {
+      playTone(115, 42, 0.55, "sine", 0.65);
+      playNoiseBurst(0.12, 240, 1.5, 0.32);
+    },
+    eggPop() {
+      playTone(340 + Math.random() * 260, 620, 0.06, "sine", 0.12);
+    },
+    swallow() {
+      playTone(220, 88, 0.26, "sine", 0.4);
+      playNoiseBurst(0.18, 460, 1.2, 0.28);
+    },
+    ropeSnap() {
+      playNoiseBurst(0.24, 1300, 1.4, 0.55);
+      playTone(460, 88, 0.25, "sawtooth", 0.25);
+    },
+    chime() {
+      playTone(660, 660, 0.24, "sine", 0.2);
+      playTone(990, 990, 0.28, "sine", 0.16);
+    },
+    bite() {
+      playTone(520, 780, 0.1, "sine", 0.32);
+      playNoiseBurst(0.12, 1600, 1.8, 0.32);
+    }
+  };
+})();
+
+/* =====================================================================
+   4. PROCEDURAL TEXTURES (CanvasTexture -> Wet Realistic Scales & Wood)
+   ===================================================================== */
+const TEX_GEN = (() => {
+  const cache = {};
+
+  function drawScales(ctx, w, h, alpha = 0.18, step = 14) {
+    ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+    ctx.lineWidth = 1;
+    for (let y = 0; y < h + step; y += step * 0.72) {
+      const offset = (Math.floor(y / (step * 0.72)) % 2) * (step / 2);
+      for (let x = -step; x < w + step; x += step) {
+        ctx.beginPath();
+        ctx.arc(x + offset, y, step * 0.52, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function makeFishTextures(id) {
+    if (cache[id]) return cache[id];
+    const w = 512, h = 256;
+    const colC = document.createElement("canvas");
+    colC.width = w; colC.height = h;
+    const c = colC.getContext("2d");
+
+    const bumpC = document.createElement("canvas");
+    bumpC.width = w; bumpC.height = h;
+    const b = bumpC.getContext("2d");
+    b.fillStyle = "#808080"; b.fillRect(0, 0, w, h);
+    drawScales(b, w, h, 0.55, id === "manbo" ? 20 : 12);
+
+    const g = c.createLinearGradient(0, 0, 0, h);
+    if (id === "maguro") {
+      g.addColorStop(0, "#0b1a30");
+      g.addColorStop(0.32, "#1c3d62");
+      g.addColorStop(0.54, "#6f8ea9");
+      g.addColorStop(0.75, "#d8e2ea");
+      g.addColorStop(1, "#edf2f6");
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      drawScales(c, w, h, 0.14, 11);
+      // Golden shimmer lateral band
+      const lg = c.createLinearGradient(0, h * 0.42, 0, h * 0.56);
+      lg.addColorStop(0, "rgba(226,185,59,0)");
+      lg.addColorStop(0.5, "rgba(226,185,59,0.28)");
+      lg.addColorStop(1, "rgba(226,185,59,0)");
+      c.fillStyle = lg; c.fillRect(0, h * 0.4, w, h * 0.2);
+    } else if (id === "kajiki") {
+      g.addColorStop(0, "#101833");
+      g.addColorStop(0.36, "#253e73");
+      g.addColorStop(0.58, "#8ca4bf");
+      g.addColorStop(1, "#e5ecf2");
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      // Pale electric cobalt bars
+      c.fillStyle = "rgba(130, 198, 255, 0.34)";
+      for (let x = 24; x < w; x += 36) {
+        c.fillRect(x, h * 0.12, 10, h * 0.5);
+      }
+      drawScales(c, w, h, 0.11, 10);
+    } else if (id === "harisenbon") {
+      g.addColorStop(0, "#7c643b");
+      g.addColorStop(0.38, "#bfa069");
+      g.addColorStop(0.7, "#e8dab8");
+      g.addColorStop(1, "#f2ebd8");
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 65; i++) {
+        const px = Math.random() * w;
+        const py = Math.random() * h * 0.72;
+        const r = 4 + Math.random() * 11;
+        c.fillStyle = i % 3 === 0 ? "rgba(58,42,22,0.52)" : "rgba(74,56,30,0.34)";
+        c.beginPath(); c.ellipse(px, py, r, r * 0.7, 0, 0, Math.PI * 2); c.fill();
+      }
+    } else if (id === "unagi") {
+      g.addColorStop(0, "#1f221b");
+      g.addColorStop(0.45, "#2f3328");
+      g.addColorStop(0.72, "#6c4830");
+      g.addColorStop(1, "#c45628");
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 120; i++) {
+        c.fillStyle = "rgba(18,20,16,0.28)";
+        c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 3, 0, Math.PI * 2); c.fill();
+      }
+      // Faint lateral pore dots
+      c.fillStyle = "rgba(140,210,235,0.22)";
+      for (let x = 8; x < w; x += 18) c.fillRect(x, h * 0.48, 3, 3);
+    } else if (id === "manbo") {
+      g.addColorStop(0, "#505d68");
+      g.addColorStop(0.45, "#7e8c96");
+      g.addColorStop(0.8, "#bcc6ce");
+      g.addColorStop(1, "#d8dee2");
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 80; i++) {
+        c.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.16)" : "rgba(45,55,66,0.2)";
+        c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 10 + Math.random() * 20, 6 + Math.random() * 14, 0, 0, Math.PI * 2); c.fill();
+      }
+    } else if (id === "teppou") {
+      g.addColorStop(0, "#66746b");
+      g.addColorStop(0.24, "#ced8dd");
+      g.addColorStop(1, "#eff4f6");
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      drawScales(c, w, h, 0.22, 12);
+      // Iconic bold black saddle bars
+      c.fillStyle = "#161a1e";
+      [85, 165, 250, 340, 425].forEach((bx, idx) => {
+        c.beginPath();
+        c.ellipse(bx, h * (0.28 + (idx % 2) * 0.04), idx === 4 ? 22 : 28, h * 0.3, 0.1, 0, Math.PI * 2);
+        c.fill();
+      });
+    } else { // ankou
+      g.addColorStop(0, "#0b0d12");
+      g.addColorStop(0.55, "#191c25");
+      g.addColorStop(0.88, "#2b2530");
+      g.addColorStop(1, "#3b2e35");
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 90; i++) {
+        c.fillStyle = "rgba(95,88,118,0.14)";
+        c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 3 + Math.random() * 12, 0, Math.PI * 2); c.fill();
+      }
+    }
+
+    // Subtle gill slit line
+    c.strokeStyle = "rgba(10,12,16,0.4)";
+    c.lineWidth = 4;
+    c.beginPath();
+    c.arc(w * 0.72, h * 0.5, h * 0.28, Math.PI * 0.65, Math.PI * 1.35);
+    c.stroke();
+
+    const map = new THREE.CanvasTexture(colC);
+    map.encoding = THREE.sRGBEncoding;
+    const bumpMap = new THREE.CanvasTexture(bumpC);
+    cache[id] = { map, bumpMap };
+    return cache[id];
+  }
+
+  function makeDeckTexture(mode) {
+    const key = "deck_" + mode;
+    if (cache[key]) return cache[key];
+    const w = 512, h = 512;
+    const cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    const c = cv.getContext("2d");
+
+    if (mode === "ice") {
+      c.fillStyle = "#8cb4c8";
+      c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 24; i++) {
+        c.strokeStyle = `rgba(225,245,255,${0.12 + Math.random() * 0.25})`;
+        c.lineWidth = 1 + Math.random() * 3;
+        c.beginPath();
+        c.moveTo(Math.random() * w, Math.random() * h);
+        c.lineTo(Math.random() * w, Math.random() * h);
+        c.stroke();
+      }
+      // Faint planks underneath ice
+      c.strokeStyle = "rgba(40,68,85,0.22)";
+      c.lineWidth = 2;
+      for (let y = 0; y < h; y += 64) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    } else if (mode === "board") {
+      c.fillStyle = "#b59a72";
+      c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 180; i++) {
+        c.fillStyle = `rgba(110,85,50,${0.06 + Math.random() * 0.08})`;
+        c.fillRect(0, Math.random() * h, w, 1 + Math.random() * 2);
+      }
+      // Fine knife cut marks
+      c.strokeStyle = "rgba(70,52,32,0.18)";
+      c.lineWidth = 1;
+      for (let i = 0; i < 45; i++) {
+        const y = Math.random() * h;
+        c.beginPath(); c.moveTo(Math.random() * w, y); c.lineTo(Math.random() * w, y + (Math.random() - 0.5) * 14); c.stroke();
+      }
+    } else {
+      const planks = 8;
+      const ph = h / planks;
+      for (let i = 0; i < planks; i++) {
+        const shade = mode === "night" || mode === "storm" ? -28 : 0;
+        const r = Math.max(20, 108 + shade + (i % 3 - 1) * 9);
+        const g = Math.max(18, 92 + shade + (i % 3 - 1) * 7);
+        const b = Math.max(14, 70 + shade + (i % 3 - 1) * 6);
+        c.fillStyle = `rgb(${r},${g},${b})`;
+        c.fillRect(0, i * ph, w, ph);
+        // Wood grain streaks
+        for (let k = 0; k < 24; k++) {
+          c.fillStyle = `rgba(28,20,12,${0.08 + Math.random() * 0.1})`;
+          c.fillRect(0, i * ph + Math.random() * ph, w, 1 + Math.random() * 2);
+        }
+        // Seam
+        c.fillStyle = "rgba(15,12,10,0.68)";
+        c.fillRect(0, i * ph, w, 3);
+        const jointX = ((i * 193) % (w - 80)) + 40;
+        c.fillRect(jointX, i * ph, 2, ph);
+      }
+    }
+
+    const tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(mode === "board" ? 1 : 2.5, mode === "board" ? 1 : 1.5);
+    cache[key] = tex;
+    return tex;
+  }
+
+  return { makeFishTextures, makeDeckTexture };
+})();
+
+/* =====================================================================
+   5. PROCEDURAL 3D FISH BUILDER (Deadpan Realistic Fishes + Wet Clearcoat)
+   ===================================================================== */
+const MESH_GEN = (() => {
+  function makeFishMaterial(id) {
+    const tex = TEX_GEN.makeFishTextures(id);
+    const isShiny = id === "maguro" || id === "kajiki" || id === "teppou";
+    return new THREE.MeshPhysicalMaterial({
+      map: tex.map,
+      bumpMap: tex.bumpMap,
+      bumpScale: id === "manbo" ? 0.05 : 0.025,
+      metalness: isShiny ? 0.42 : 0.1,
+      roughness: id === "ankou" ? 0.34 : (id === "manbo" ? 0.42 : 0.22),
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
+      reflectivity: 0.9
+    });
+  }
+
+  function makeFinMaterial(color, opacity = 0.78) {
+    return new THREE.MeshPhysicalMaterial({
+      color,
+      transparent: opacity < 1,
+      opacity,
+      roughness: 0.25,
+      metalness: 0.12,
+      clearcoat: 0.9,
+      side: THREE.DoubleSide
+    });
+  }
+
+  // Realistic glass deadpan fish eye (ZERO cartoon brows!)
+  function addDeadpanEyes(parent, x, y, zOff, radius, irisColor = 0xc9be8d) {
+    [-1, 1].forEach(side => {
+      const eyeGroup = new THREE.Group();
+      eyeGroup.position.set(x, y, side * zOff);
+      eyeGroup.rotation.y = side > 0 ? 0.28 : Math.PI - 0.28;
+      // Sclera & iris disk
+      const sclera = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 14, 12),
+        new THREE.MeshPhysicalMaterial({ color: 0xe6e8e4, roughness: 0.08, clearcoat: 1.0, metalness: 0.1 })
+      );
+      sclera.scale.set(1, 1, 0.52);
+      eyeGroup.add(sclera);
+
+      const iris = new THREE.Mesh(
+        new THREE.CircleGeometry(radius * 0.8, 16),
+        new THREE.MeshStandardMaterial({ color: irisColor, metalness: 0.65, roughness: 0.22 })
+      );
+      iris.position.z = radius * 0.48;
+      eyeGroup.add(iris);
+
+      const pupil = new THREE.Mesh(
+        new THREE.CircleGeometry(radius * 0.5, 16),
+        new THREE.MeshBasicMaterial({ color: 0x050608 })
+      );
+      pupil.position.z = radius * 0.51;
+      eyeGroup.add(pupil);
+
+      const glint = new THREE.Mesh(
+        new THREE.CircleGeometry(radius * 0.14, 8),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      glint.position.set(radius * 0.22, radius * 0.22, radius * 0.53);
+      eyeGroup.add(glint);
+
+      parent.add(eyeGroup);
+    });
+  }
+
+  function makeExtrudedFin(pts, color, depth = 0.04, opacity = 0.82) {
+    const sh = new THREE.Shape();
+    sh.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]);
+    sh.closePath();
+    const geom = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 1 });
+    geom.translate(0, 0, -depth / 2);
+    return new THREE.Mesh(geom, makeFinMaterial(color, opacity));
+  }
+
+  // Fish local forward is +X, up is +Y, lateral thickness is Z
+  function buildFish(id) {
+    const root = new THREE.Group();
+    const bodyGroup = new THREE.Group();
+    root.add(bodyGroup);
+    const mat = makeFishMaterial(id);
+    const parts = { tail: null, spines: [], segments: [], escaLight: null, belly: null, body: null, jaw: null };
+
+    if (id === "maguro") {
+      // Streamlined lathe body oriented along +X
+      const pts = [
+        new THREE.Vector2(0.01, -1.15),
+        new THREE.Vector2(0.11, -0.95),
+        new THREE.Vector2(0.28, -0.55),
+        new THREE.Vector2(0.45, -0.05),
+        new THREE.Vector2(0.46, 0.35),
+        new THREE.Vector2(0.32, 0.78),
+        new THREE.Vector2(0.14, 1.06),
+        new THREE.Vector2(0.01, 1.18)
+      ];
+      const bGeom = new THREE.LatheGeometry(pts, 20);
+      bGeom.rotateZ(-Math.PI / 2);
+      const body = new THREE.Mesh(bGeom, mat);
+      body.scale.set(1.0, 1.0, 0.66);
+      body.castShadow = true; body.receiveShadow = true;
+      bodyGroup.add(body);
+      parts.body = body;
+
+      // Yellow dorsal & anal finlets
+      for (let i = 0; i < 6; i++) {
+        const fx = -0.35 - i * 0.11;
+        const fl1 = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.12, 6), makeFinMaterial(0xe3b938, 0.95));
+        fl1.position.set(fx, 0.25 - i * 0.025, 0);
+        bodyGroup.add(fl1);
+        const fl2 = fl1.clone();
+        fl2.position.y = -(0.23 - i * 0.022);
+        fl2.rotation.z = Math.PI;
+        bodyGroup.add(fl2);
+      }
+
+      // Dorsal fin
+      const dorsal = makeExtrudedFin([[0.32, 0.34], [0.05, 0.74], [-0.14, 0.36]], 0x162944, 0.03, 0.92);
+      bodyGroup.add(dorsal);
+
+      // Pectoral fins
+      [-1, 1].forEach(s => {
+        const pFin = makeExtrudedFin([[0.38, 0], [-0.12, -0.18], [-0.28, -0.02]], 0x1c3452, 0.02, 0.88);
+        pFin.position.set(0.08, -0.06, s * 0.26);
+        pFin.rotation.x = s * 1.15;
+        pFin.rotation.y = s * 0.25;
+        bodyGroup.add(pFin);
+      });
+
+      // Lunate tail
+      const tailG = new THREE.Group();
+      tailG.position.set(-1.12, 0, 0);
+      const tailMesh = makeExtrudedFin([[0.05, 0.08], [-0.46, 0.68], [-0.24, 0], [-0.46, -0.68], [0.05, -0.08]], 0x16243a, 0.03, 0.95);
+      tailG.add(tailMesh);
+      bodyGroup.add(tailG);
+      parts.tail = tailG;
+
+      // Deadpan mouth line
+      const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.015, 0.14), new THREE.MeshBasicMaterial({ color: 0x0b0e12 }));
+      mouth.position.set(1.09, -0.05, 0);
+      bodyGroup.add(mouth);
+      addDeadpanEyes(bodyGroup, 0.82, 0.06, 0.19, 0.085, 0xd4c99b);
+      bodyGroup.position.y = 0.54;
+    } else if (id === "kajiki") {
+      const pts = [
+        new THREE.Vector2(0.01, -1.25),
+        new THREE.Vector2(0.1, -1.0),
+        new THREE.Vector2(0.24, -0.5),
+        new THREE.Vector2(0.38, 0.0),
+        new THREE.Vector2(0.37, 0.45),
+        new THREE.Vector2(0.24, 0.88),
+        new THREE.Vector2(0.06, 1.12),
+        new THREE.Vector2(0.01, 1.15)
+      ];
+      const bGeom = new THREE.LatheGeometry(pts, 18);
+      bGeom.rotateZ(-Math.PI / 2);
+      const body = new THREE.Mesh(bGeom, mat);
+      body.scale.set(1.0, 1.0, 0.58);
+      body.castShadow = true;
+      bodyGroup.add(body);
+      parts.body = body;
+
+      // Iconic spear bill (+X)
+      const billGeom = new THREE.ConeGeometry(0.055, 1.25, 12);
+      billGeom.rotateZ(-Math.PI / 2);
+      const bill = new THREE.Mesh(billGeom, new THREE.MeshPhysicalMaterial({ color: 0x1e222e, roughness: 0.2, clearcoat: 1.0, metalness: 0.45 }));
+      bill.position.set(1.62, 0.04, 0);
+      bill.castShadow = true;
+      bodyGroup.add(bill);
+
+      // Tall sail dorsal fin
+      const sail = makeExtrudedFin([[0.52, 0.28], [0.22, 1.05], [-0.08, 0.62], [-0.55, 0.36], [-0.82, 0.16]], 0x1f3668, 0.03, 0.86);
+      bodyGroup.add(sail);
+
+      // Tail
+      const tailG = new THREE.Group();
+      tailG.position.set(-1.2, 0, 0);
+      tailG.add(makeExtrudedFin([[0.06, 0.08], [-0.54, 0.78], [-0.2, 0], [-0.54, -0.78], [0.06, -0.08]], 0x182542, 0.03, 0.94));
+      bodyGroup.add(tailG);
+      parts.tail = tailG;
+
+      addDeadpanEyes(bodyGroup, 0.78, 0.08, 0.16, 0.075, 0xa8d4f0);
+      bodyGroup.position.y = 0.52;
+    } else if (id === "harisenbon") {
+      const bGeom = new THREE.SphereGeometry(0.58, 22, 18);
+      const body = new THREE.Mesh(bGeom, mat);
+      body.scale.set(1.18, 0.95, 0.9);
+      body.castShadow = true;
+      bodyGroup.add(body);
+      parts.body = body;
+
+      // Radiating spines that pop out on inflate
+      const spineMat = new THREE.MeshStandardMaterial({ color: 0xf0ead6, roughness: 0.32 });
+      const spineGeom = new THREE.ConeGeometry(0.038, 0.24, 6);
+      for (let i = 0; i < 64; i++) {
+        const phi = Math.acos(1 - 2 * (i + 0.5) / 64);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+        const dir = new THREE.Vector3(
+          Math.sin(phi) * Math.cos(theta),
+          Math.cos(phi),
+          Math.sin(phi) * Math.sin(theta)
+        );
+        if (dir.x > 0.76) continue; // Keep face clean
+        const sp = new THREE.Mesh(spineGeom, spineMat);
+        sp.position.copy(dir).multiplyScalar(0.51);
+        sp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        sp.scale.set(0.75, 0.52, 0.75);
+        bodyGroup.add(sp);
+        parts.spines.push({ mesh: sp, dir });
+      }
+
+      // Cute deadpan round pectoral fins
+      [-1, 1].forEach(s => {
+        const fan = new THREE.Mesh(new THREE.CircleGeometry(0.22, 12), makeFinMaterial(0xd5be8e, 0.72));
+        fan.position.set(0.12, -0.04, s * 0.54);
+        fan.rotation.y = s * Math.PI * 0.38;
+        bodyGroup.add(fan);
+      });
+
+      // Tiny tail
+      const tailG = new THREE.Group();
+      tailG.position.set(-0.68, 0, 0);
+      tailG.add(makeExtrudedFin([[0.02, 0.06], [-0.32, 0.22], [-0.36, 0], [-0.32, -0.22], [0.02, -0.06]], 0xc8b282, 0.02, 0.8));
+      bodyGroup.add(tailG);
+      parts.tail = tailG;
+
+      // Tiny pursed mouth
+      const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), new THREE.MeshStandardMaterial({ color: 0xe6d4b3, roughness: 0.4 }));
+      mouth.position.set(0.68, -0.06, 0);
+      mouth.scale.set(0.55, 0.65, 1.0);
+      bodyGroup.add(mouth);
+
+      addDeadpanEyes(bodyGroup, 0.46, 0.16, 0.31, 0.11, 0xe8d99d);
+      bodyGroup.position.y = 0.62;
+    } else if (id === "unagi") {
+      // Articulated 7-segment sinuous body
+      let prev = bodyGroup;
+      for (let i = 0; i < 7; i++) {
+        const segG = new THREE.Group();
+        const t = i / 6;
+        const rad = THREE.MathUtils.lerp(0.24, 0.08, t);
+        const len = i === 0 ? 0.52 : 0.36;
+        const segMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(rad, 14, 12),
+          mat
+        );
+        segMesh.scale.set(len / rad, 1.05, 0.88);
+        segMesh.castShadow = true;
+        segG.add(segMesh);
+        if (i >= 1) {
+          const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(len * 1.4, rad * 0.9), makeFinMaterial(0x4b4238, 0.85));
+          ribbon.position.set(0, -rad * 0.95, 0);
+          segG.add(ribbon);
+        }
+        segG.position.set(i === 0 ? 0.65 : -0.31, 0, 0);
+        prev.add(segG);
+        parts.segments.push(segG);
+        prev = segG;
+      }
+      parts.tail = parts.segments[6];
+      parts.body = parts.segments[0];
+      // Deadpan eyes on head segment
+      addDeadpanEyes(parts.segments[0], 0.24, 0.06, 0.15, 0.055, 0xb8ad7d);
+      const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 0.2), new THREE.MeshBasicMaterial({ color: 0x0e0d0c }));
+      mouth.position.set(0.45, -0.05, 0);
+      parts.segments[0].add(mouth);
+      bodyGroup.position.y = 0.34;
+    } else if (id === "manbo") {
+      // Colossal flat vertical disk + huge dorsal/anal wings + perpetually blank stare
+      const bGeom = new THREE.SphereGeometry(0.92, 24, 20);
+      const body = new THREE.Mesh(bGeom, mat);
+      body.scale.set(1.06, 0.98, 0.32);
+      body.castShadow = true;
+      bodyGroup.add(body);
+      parts.body = body;
+
+      // Iconic tall dorsal fin & anal fin
+      const dFin = makeExtrudedFin([[0.05, 0.72], [-0.28, 1.88], [-0.52, 1.72], [-0.36, 0.66]], 0x62707c, 0.08, 0.96);
+      bodyGroup.add(dFin);
+      const aFin = makeExtrudedFin([[0.02, -0.72], [-0.28, -1.78], [-0.5, -1.6], [-0.34, -0.66]], 0x62707c, 0.08, 0.96);
+      bodyGroup.add(aFin);
+
+      // Scalloped clavus (rudder tail)
+      const tailG = new THREE.Group();
+      tailG.position.set(-0.88, 0, 0);
+      tailG.add(makeExtrudedFin([[0.12, 0.62], [-0.14, 0.45], [-0.04, 0.18], [-0.18, 0], [-0.04, -0.18], [-0.14, -0.45], [0.12, -0.62]], 0x5c6872, 0.1, 0.95));
+      bodyGroup.add(tailG);
+      parts.tail = tailG;
+
+      // Perpetual small "o" mouth
+      const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.032, 8, 14), new THREE.MeshStandardMaterial({ color: 0xb0bac2, roughness: 0.4 }));
+      mouth.position.set(0.95, 0.02, 0);
+      mouth.rotation.y = Math.PI / 2;
+      bodyGroup.add(mouth);
+
+      addDeadpanEyes(bodyGroup, 0.62, 0.24, 0.24, 0.125, 0xcad0d4);
+      bodyGroup.position.y = 1.15;
+    } else if (id === "teppou") {
+      const bGeom = new THREE.SphereGeometry(0.55, 20, 16);
+      const body = new THREE.Mesh(bGeom, mat);
+      body.scale.set(1.42, 0.78, 0.46);
+      body.castShadow = true;
+      bodyGroup.add(body);
+      parts.body = body;
+
+      // Sharp shooter snout
+      const snout = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.46, 10), mat);
+      snout.rotation.z = -Math.PI / 2 + 0.22;
+      snout.position.set(0.76, 0.1, 0);
+      bodyGroup.add(snout);
+
+      const dFin = makeExtrudedFin([[-0.12, 0.34], [-0.52, 0.62], [-0.62, 0.2]], 0x454f52, 0.02, 0.8);
+      bodyGroup.add(dFin);
+      const aFin = makeExtrudedFin([[-0.08, -0.3], [-0.54, -0.58], [-0.62, -0.18]], 0x525d61, 0.02, 0.78);
+      bodyGroup.add(aFin);
+
+      const tailG = new THREE.Group();
+      tailG.position.set(-0.76, 0, 0);
+      tailG.add(makeExtrudedFin([[0.05, 0.08], [-0.36, 0.34], [-0.28, 0], [-0.36, -0.34], [0.05, -0.08]], 0x475156, 0.02, 0.88));
+      bodyGroup.add(tailG);
+      parts.tail = tailG;
+
+      addDeadpanEyes(bodyGroup, 0.48, 0.12, 0.21, 0.095, 0xe8e09e);
+      bodyGroup.position.y = 0.52;
+    } else { // ankou
+      const bGeom = new THREE.SphereGeometry(0.68, 22, 18);
+      const body = new THREE.Mesh(bGeom, mat);
+      body.scale.set(1.12, 0.88, 1.02);
+      body.castShadow = true;
+      bodyGroup.add(body);
+      parts.body = body;
+      parts.belly = body;
+
+      // Wide gaping lower jaw with translucent needle fangs
+      const jawG = new THREE.Group();
+      jawG.position.set(0.18, -0.22, 0);
+      const jawMesh = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.16, 0.92), mat);
+      jawMesh.position.set(0.28, -0.06, 0);
+      jawG.add(jawMesh);
+      const toothMat = new THREE.MeshPhysicalMaterial({ color: 0xe8edf0, transparent: true, opacity: 0.78, roughness: 0.12 });
+      for (let i = -3; i <= 3; i++) {
+        const th = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.22, 5), toothMat);
+        th.position.set(0.56, 0.09, i * 0.11);
+        th.rotation.z = 0.28;
+        jawG.add(th);
+      }
+      bodyGroup.add(jawG);
+      parts.jaw = jawG;
+
+      // Curved glowing esca fishing rod (TubeGeometry)
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.32, 0.44, 0),
+        new THREE.Vector3(0.55, 1.08, 0),
+        new THREE.Vector3(0.95, 1.15, 0),
+        new THREE.Vector3(1.12, 0.72, 0)
+      ]);
+      const rod = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.025, 6, false), new THREE.MeshStandardMaterial({ color: 0x22252e, roughness: 0.5 }));
+      bodyGroup.add(rod);
+
+      const lure = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 14, 12),
+        new THREE.MeshBasicMaterial({ color: 0x9ef6ff })
+      );
+      lure.position.set(1.12, 0.68, 0);
+      bodyGroup.add(lure);
+      const lureLight = new THREE.PointLight(0x7beeff, 1.8, 5.5);
+      lureLight.position.set(1.12, 0.68, 0);
+      bodyGroup.add(lureLight);
+      parts.escaLight = lureLight;
+
+      // Tail
+      const tailG = new THREE.Group();
+      tailG.position.set(-0.76, 0, 0);
+      tailG.add(makeExtrudedFin([[0.05, 0.1], [-0.42, 0.34], [-0.46, 0], [-0.42, -0.34], [0.05, -0.1]], 0x181b22, 0.03, 0.9));
+      bodyGroup.add(tailG);
+      parts.tail = tailG;
+
+      addDeadpanEyes(bodyGroup, 0.48, 0.24, 0.39, 0.085, 0x8bb6c8);
+      bodyGroup.position.y = 0.64;
+    }
+
+    const spec = FISH_MAP[id];
+    root.scale.setScalar(spec.size * 0.95);
+
+    // Grounded contact shadow (always tracks deck plane under fish)
+    const shC = document.createElement("canvas");
+    shC.width = 64; shC.height = 64;
+    const sc = shC.getContext("2d");
+    const sg = sc.createRadialGradient(32, 32, 4, 32, 32, 30);
+    sg.addColorStop(0, "rgba(0,0,0,0.52)");
+    sg.addColorStop(1, "rgba(0,0,0,0)");
+    sc.fillStyle = sg; sc.fillRect(0, 0, 64, 64);
+    const shMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.2, 1.4),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shC), transparent: true, depthWrite: false })
+    );
+    shMesh.rotation.x = -Math.PI / 2;
+    shMesh.position.y = 0.025;
+
+    return { root, bodyGroup, shadow: shMesh, parts };
+  }
+
+  // Build 3D Hinoki Funamori boat platter showcasing the defeated fish's actual deadpan head & tail!
+  function buildFunamori(fishId) {
+    const grp = new THREE.Group();
+    const spec = FISH_MAP[fishId];
+
+    // Dark lacquered table surface
+    const table = new THREE.Mesh(
+      new THREE.CylinderGeometry(4.6, 4.8, 0.3, 32),
+      new THREE.MeshPhysicalMaterial({ color: 0x161210, roughness: 0.14, clearcoat: 1.0, metalness: 0.08 })
+    );
+    table.position.y = -0.15;
+    grp.add(table);
+
+    // Boat platter hull (Hinoki wood)
+    const hullShape = new THREE.Shape();
+    hullShape.moveTo(-2.6, 0);
+    hullShape.quadraticCurveTo(-1.4, 1.05, 0.6, 1.02);
+    hullShape.quadraticCurveTo(2.1, 0.85, 2.9, 0);
+    hullShape.quadraticCurveTo(2.1, -0.85, 0.6, -1.02);
+    hullShape.quadraticCurveTo(-1.4, -1.05, -2.6, 0);
+    const hullGeom = new THREE.ExtrudeGeometry(hullShape, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06 });
+    hullGeom.rotateX(-Math.PI / 2);
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0xc9b086, roughness: 0.55 });
+    const hull = new THREE.Mesh(hullGeom, hullMat);
+    hull.position.y = 0.02;
+    grp.add(hull);
+
+    // Crushed ice bed
+    const iceMat = new THREE.MeshPhysicalMaterial({ color: 0xdff2fa, transparent: true, opacity: 0.84, roughness: 0.12, clearcoat: 1.0 });
+    for (let i = 0; i < 24; i++) {
+      const cube = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 0.4), iceMat);
+      cube.position.set((Math.random() - 0.5) * 3.1, 0.48 + Math.random() * 0.08, (Math.random() - 0.5) * 1.1);
+      cube.rotation.set(Math.random() * 0.3, Math.random(), Math.random() * 0.3);
+      grp.add(cube);
+    }
+
+    // White radish tsuma mound & shiso leaves
+    const tsuma = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 10), new THREE.MeshStandardMaterial({ color: 0xf4f5f0, roughness: 0.9 }));
+    tsuma.scale.set(1.6, 0.45, 0.95);
+    tsuma.position.set(0.05, 0.62, 0);
+    grp.add(tsuma);
+
+    const shisoMat = new THREE.MeshStandardMaterial({ color: 0x2e5e2e, roughness: 0.72, side: THREE.DoubleSide });
+    [-0.55, 0.55].forEach(z => {
+      const leaf = new THREE.Mesh(new THREE.CircleGeometry(0.45, 8), shisoMat);
+      leaf.rotation.x = -Math.PI / 2 + 0.18;
+      leaf.position.set(0.1, 0.66, z);
+      grp.add(leaf);
+    });
+
+    // Neat row of glossy sashimi slices
+    const sliceMat = new THREE.MeshPhysicalMaterial({ color: spec.sashimiColor, roughness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.06 });
+    for (let i = 0; i < 7; i++) {
+      const sl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.1, 0.68), sliceMat);
+      sl.position.set(-0.78 + i * 0.26, 0.82 + (i % 2) * 0.03, (Math.sin(i) * 0.14));
+      sl.rotation.set(0.14, 0.35, -0.25);
+      grp.add(sl);
+    }
+
+    // Real defeated fish mounted on top (compressed mid-section visual -> deadpan head + tail!)
+    const ftex = TEX_GEN.makeFishTextures(fishId);
+    const fishMat = new THREE.MeshPhysicalMaterial({ map: ftex.map, bumpMap: ftex.bumpMap, bumpScale: 0.03, roughness: 0.22, clearcoat: 1.0 });
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.54, 18, 14), fishMat);
+    head.scale.set(1.15, 0.92, 0.62);
+    head.position.set(1.72, 0.92, 0);
+    head.rotation.z = 0.25;
+    addDeadpanEyes(head, 0.22, 0.14, 0.42, 0.11, 0xd8d0aa);
+    grp.add(head);
+
+    const tail = makeExtrudedFin([[0, 0.08], [-0.58, 0.65], [-0.34, 0], [-0.58, -0.65], [0, -0.08]], 0x3b4654, 0.06, 0.95);
+    tail.position.set(-1.68, 0.94, 0);
+    tail.rotation.z = -0.35;
+    grp.add(tail);
+
+    // Animated wooden chopsticks reaching from upper right
+    const chopG = new THREE.Group();
+    const stickMat = new THREE.MeshStandardMaterial({ color: 0xdec8a0, roughness: 0.72 });
+    [-0.08, 0.08].forEach((zOff, idx) => {
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.052, 3.8, 8), stickMat);
+      stick.position.set(0, 1.9, zOff);
+      stick.rotation.x = idx === 0 ? 0.05 : -0.05;
+      chopG.add(stick);
+    });
+    chopG.position.set(0.25, 1.8, 0.1);
+    chopG.rotation.z = -0.58;
+    grp.add(chopG);
+
+    return { grp, chopsticks: chopG };
+  }
+
+  return { buildFish, buildFunamori, makeExtrudedFin };
+})();
+
+/* =====================================================================
+   6. THREE.JS SCENE, STAGE & ARENA PROPS
+   ===================================================================== */
+const canvas = document.getElementById("game-canvas");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1f2f3f);
+scene.fog = new THREE.FogExp2(0x182534, 0.022);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.2, 220);
+camera.position.set(0, 7.6, 15.8);
+camera.lookAt(0, 0.9, -0.4);
+
+// Lighting rig
+const hemiLight = new THREE.HemisphereLight(0xaecbe0, 0x222c38, 0.9);
+scene.add(hemiLight);
+const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.45);
+keyLight.position.set(8, 16, 10);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.width = 1024;
+keyLight.shadow.mapSize.height = 1024;
+keyLight.shadow.camera.left = -14;
+keyLight.shadow.camera.right = 14;
+keyLight.shadow.camera.top = 12;
+keyLight.shadow.camera.bottom = -12;
+keyLight.shadow.camera.near = 2;
+keyLight.shadow.camera.far = 42;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0x70a8d8, 0.65);
+rimLight.position.set(-9, 8, -11);
+scene.add(rimLight);
+
+const lamparaLight1 = new THREE.PointLight(0xffd280, 0, 22);
+lamparaLight1.position.set(-4.5, 5.8, -1.0);
+scene.add(lamparaLight1);
+const lamparaLight2 = new THREE.PointLight(0x9cecff, 0, 22);
+lamparaLight2.position.set(4.5, 5.8, -1.0);
+scene.add(lamparaLight2);
+
+// Dynamic animated Ocean Plane
+const oceanGeom = new THREE.PlaneGeometry(180, 180, 42, 42);
+oceanGeom.rotateX(-Math.PI / 2);
+const oceanBaseY = new Float32Array(oceanGeom.attributes.position.count);
+const oceanMat = new THREE.MeshPhysicalMaterial({
+  color: 0x0f2738,
+  roughness: 0.22,
+  metalness: 0.35,
+  clearcoat: 0.95,
+  clearcoatRoughness: 0.14
+});
+const oceanMesh = new THREE.Mesh(oceanGeom, oceanMat);
+oceanMesh.position.y = -1.55;
+scene.add(oceanMesh);
+
+// Deck root (rolls and pitches together with all grounded props & fish!)
+const deckGroup = new THREE.Group();
+scene.add(deckGroup);
+
+// Main deck surface
+const deckMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(DECK_HALF_X * 2 + 0.6, 0.6, DECK_HALF_Z * 2 + 0.6),
+  new THREE.MeshStandardMaterial({ map: TEX_GEN.makeDeckTexture("morning"), roughness: 0.56, metalness: 0.08 })
+);
+deckMesh.position.y = -0.3;
+deckMesh.receiveShadow = true;
+deckGroup.add(deckMesh);
+
+// Hull skirts under deck so boat looks solid
+const hullMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(DECK_HALF_X * 2 + 0.8, 2.2, DECK_HALF_Z * 2 + 0.8),
+  new THREE.MeshStandardMaterial({ color: 0x202731, roughness: 0.78 })
+);
+hullMesh.position.y = -1.65;
+deckGroup.add(hullMesh);
+
+// Low wooden gunwales & Side Ice Boxes (氷トロ箱) — release boundaries!
+const railMat = new THREE.MeshStandardMaterial({ color: 0x62503c, roughness: 0.75 });
+const iceBoxMat = new THREE.MeshStandardMaterial({ color: 0xdce7ec, roughness: 0.42 });
+const iceFillMat = new THREE.MeshPhysicalMaterial({ color: 0xbce6f7, roughness: 0.16, clearcoat: 1.0, transparent: true, opacity: 0.88 });
+
+[-1, 1].forEach(side => {
+  // Low edge curb
+  const curb = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, DECK_HALF_Z * 2 + 0.4), railMat);
+  curb.position.set(side * (DECK_HALF_X + 0.16), 0.18, 0);
+  deckGroup.add(curb);
+
+  // Two white shipping ice boxes beside the deck (just outside edge)
+  [-2.2, 2.2].forEach(bz => {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.55, 2.8), iceBoxMat);
+    box.position.set(side * (DECK_HALF_X + 1.05), -0.22, bz);
+    box.receiveShadow = true;
+    deckGroup.add(box);
+    const iceTop = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.12, 2.6), iceFillMat);
+    iceTop.position.set(side * (DECK_HALF_X + 1.05), 0.08, bz);
+    deckGroup.add(iceTop);
+  });
+});
+
+// Front subtle curb (low so camera sees clearly)
+const frontCurb = new THREE.Mesh(new THREE.BoxGeometry(DECK_HALF_X * 2 + 0.6, 0.22, 0.28), railMat);
+frontCurb.position.set(0, 0.11, DECK_HALF_Z + 0.18);
+deckGroup.add(frontCurb);
+
+// Back Stern Net (船尾の網) - intact during combat, breakable in Final Act!
+const sternNetGroup = new THREE.Group();
+sternNetGroup.position.set(0, 0, -DECK_HALF_Z - 0.1);
+const netRopeMat = new THREE.MeshStandardMaterial({ color: 0x9c8b6d, roughness: 0.9 });
+const netSegments = [];
+[-DECK_HALF_X, -4.2, 0, 4.2, DECK_HALF_X].forEach(px => {
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.85, 8), railMat);
+  post.position.set(px, 0.92, 0);
+  post.castShadow = true;
+  sternNetGroup.add(post);
+});
+for (let r = 0; r < 4; r++) {
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, DECK_HALF_X * 2, 6), netRopeMat);
+  rope.rotation.z = Math.PI / 2;
+  rope.position.set(0, 0.4 + r * 0.36, 0);
+  sternNetGroup.add(rope);
+  netSegments.push(rope);
+}
+for (let x = -7.6; x <= 7.6; x += 1.25) {
+  const vrope = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 5), netRopeMat);
+  vrope.position.set(x, 0.95, 0);
+  sternNetGroup.add(vrope);
+  netSegments.push(vrope);
+}
+deckGroup.add(sternNetGroup);
+
+// Stage extra prop containers
+const stagePropGroup = new THREE.Group();
+deckGroup.add(stagePropGroup);
+
+// Rain particle system (used in storm)
+const rainCount = 320;
+const rainPos = new Float32Array(rainCount * 3);
+for (let i = 0; i < rainCount; i++) {
+  rainPos[i * 3] = (Math.random() - 0.5) * 28;
+  rainPos[i * 3 + 1] = Math.random() * 14;
+  rainPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+}
+const rainGeom = new THREE.BufferGeometry();
+rainGeom.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+const rainPoints = new THREE.Points(
+  rainGeom,
+  new THREE.PointsMaterial({ color: 0xaad0ea, size: 0.12, transparent: true, opacity: 0.55 })
+);
+rainPoints.visible = false;
+scene.add(rainPoints);
+
+// Stoic Fishermen Silhouettes behind deck (料理長 / 親方 & 弟子)
+function buildSilhouette(scale, hasHat, hasKnife) {
+  const g = new THREE.Group();
+  const coatMat = new THREE.MeshStandardMaterial({ color: 0x181f27, roughness: 0.85 });
+  const apronMat = new THREE.MeshStandardMaterial({ color: 0x2f3b44, roughness: 0.65 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.62, 2.2, 10), coatMat);
+  body.position.y = 1.1;
+  g.add(body);
+  const apron = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.55, 0.12), apronMat);
+  apron.position.set(0, 0.95, 0.48);
+  g.add(apron);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), new THREE.MeshStandardMaterial({ color: 0x1f2024, roughness: 0.9 }));
+  head.position.y = 2.52;
+  g.add(head);
+  if (hasHat) {
+    // Chef headband (ねじり鉢巻)
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.055, 6, 14), new THREE.MeshStandardMaterial({ color: 0xd8d3c8, roughness: 0.9 }));
+    band.rotation.x = Math.PI / 2;
+    band.position.y = 2.66;
+    g.add(band);
+  } else {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.18, 12), coatMat);
+    cap.position.y = 2.78;
+    g.add(cap);
+  }
+  if (hasKnife) {
+    const arm = new THREE.Group();
+    arm.position.set(0.55, 1.9, 0.35);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.25, 0.5), new THREE.MeshPhysicalMaterial({ color: 0xc8d2dc, metalness: 0.85, roughness: 0.18 }));
+    blade.position.y = 0.6;
+    arm.add(blade);
+    g.add(arm);
+    g.userData.arm = arm;
+  }
+  g.scale.setScalar(scale);
+  return g;
+}
+
+const oyakata = buildSilhouette(1.28, true, true);
+oyakata.position.set(-1.9, 0.0, -DECK_HALF_Z - 1.9);
+deckGroup.add(oyakata);
+
+const deshi = buildSilhouette(1.06, false, false);
+deshi.position.set(2.1, 0.0, -DECK_HALF_Z - 1.9);
+deckGroup.add(deshi);
+
+// Bamboo Landing Net (タモ網) for Final Act early escape prevention
+const tamoGroup = new THREE.Group();
+const tamoHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 4.8, 8), new THREE.MeshStandardMaterial({ color: 0xb69c6d, roughness: 0.7 }));
+tamoHandle.position.set(0, 0, -2.4);
+tamoHandle.rotation.x = Math.PI / 2;
+tamoGroup.add(tamoHandle);
+const tamoRim = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.05, 8, 20), new THREE.MeshStandardMaterial({ color: 0x3b444c, metalness: 0.5 }));
+tamoRim.rotation.x = Math.PI / 2;
+tamoGroup.add(tamoRim);
+const tamoNet = new THREE.Mesh(new THREE.ConeGeometry(0.94, 0.9, 14, 1, true), new THREE.MeshStandardMaterial({ color: 0xd8dfd8, wireframe: true, side: THREE.DoubleSide }));
+tamoNet.position.y = -0.45;
+tamoNet.rotation.x = Math.PI;
+tamoGroup.add(tamoNet);
+tamoGroup.visible = false;
+deckGroup.add(tamoGroup);
+
+// Scene containers for dynamic objects
+const dynamicGroup = new THREE.Group(); // fishes, puddles, projectiles, eggs, knives, particles
+deckGroup.add(dynamicGroup);
+
+// Dedicated 3D containers for Funamori / Fishing / Underwater Ending
+const funamoriGroup = new THREE.Group();
+funamoriGroup.visible = false;
+scene.add(funamoriGroup);
+let funamoriChopsticks = null;
+
+const fishingGroup = new THREE.Group();
+fishingGroup.visible = false; oceanMat.transparent = false; oceanMat.opacity = 1.0; oceanMat.needsUpdate = true;
+scene.add(fishingGroup);
+
+const endingGroup = new THREE.Group();
+endingGroup.visible = false;
+scene.add(endingGroup);
+
+function applyStageVisuals(stageObj) {
+  scene.background.setHex(stageObj.sky);
+  scene.fog.color.setHex(stageObj.fog);
+  scene.fog.density = stageObj.lighting === "night" ? 0.038 : (stageObj.lighting === "storm" ? 0.03 : 0.018);
+
+  const tex = TEX_GEN.makeDeckTexture(stageObj.id === "ice" ? "ice" : (stageObj.id === "board" ? "board" : stageObj.id));
+  deckMesh.material.map = tex;
+  deckMesh.material.roughness = stageObj.id === "ice" ? 0.14 : (stageObj.id === "storm" ? 0.34 : 0.55);
+  deckMesh.material.metalness = stageObj.id === "ice" ? 0.28 : 0.06;
+  deckMesh.material.needsUpdate = true;
+
+  // Reset lighting
+  lamparaLight1.intensity = 0;
+  lamparaLight2.intensity = 0;
+  rainPoints.visible = stageObj.id === "storm";
+
+  if (stageObj.lighting === "night") {
+    hemiLight.intensity = 0.22;
+    keyLight.intensity = 0.25;
+    rimLight.intensity = 0.32;
+    lamparaLight1.intensity = 3.2;
+    lamparaLight2.intensity = 2.8;
+  } else if (stageObj.lighting === "storm") {
+    hemiLight.intensity = 0.52;
+    keyLight.intensity = 0.72;
+    rimLight.intensity = 0.6;
+  } else if (stageObj.lighting === "ice") {
+    hemiLight.intensity = 1.05;
+    keyLight.intensity = 1.45;
+    rimLight.intensity = 0.85;
+  } else if (stageObj.lighting === "board") {
+    hemiLight.intensity = 0.95;
+    keyLight.intensity = 1.85;
+    rimLight.intensity = 0.4;
+  } else {
+    hemiLight.intensity = 0.88;
+    keyLight.intensity = 1.42;
+    rimLight.intensity = 0.65;
+  }
+
+  // Stage-specific grounded props
+  while (stagePropGroup.children.length) stagePropGroup.remove(stagePropGroup.children[0]);
+  if (stageObj.id === "ikesu") {
+    // Blue aerated live-well crate at back left
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.05, 1.45), new THREE.MeshStandardMaterial({ color: 0x2a5473, roughness: 0.45 }));
+    crate.position.set(-5.8, 0.52, -4.1);
+    crate.castShadow = true;
+    stagePropGroup.add(crate);
+    const waterTop = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 1.2), new THREE.MeshPhysicalMaterial({ color: 0x3b8ca8, roughness: 0.1, clearcoat: 1.0 }));
+    waterTop.rotation.x = -Math.PI / 2;
+    waterTop.position.set(-5.8, 1.06, -4.1);
+    stagePropGroup.add(waterTop);
+  } else if (stageObj.id === "night") {
+    // Overhead lampara bulbs (集魚灯)
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 12, 6), new THREE.MeshStandardMaterial({ color: 0x282d33 }));
+    bar.rotation.z = Math.PI / 2;
+    bar.position.set(0, 6.2, -1.0);
+    stagePropGroup.add(bar);
+    [-4.5, 4.5].forEach((bx, idx) => {
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), new THREE.MeshBasicMaterial({ color: idx === 0 ? 0xffdfa0 : 0xaef0ff }));
+      bulb.position.set(bx, 5.8, -1.0);
+      stagePropGroup.add(bulb);
+    });
+  } else if (stageObj.id === "board") {
+    // Giant Hinoki cutting board resting cleanly on the deck
+    const board = new THREE.Mesh(new THREE.BoxGeometry(14.5, 0.2, 8.6), new THREE.MeshStandardMaterial({ map: TEX_GEN.makeDeckTexture("board"), roughness: 0.7 }));
+    board.position.set(0, 0.08, 0);
+    board.receiveShadow = true;
+    stagePropGroup.add(board);
+  }
+}
+
+/* =====================================================================
+   7. GLOBAL GAME STATE
+   ===================================================================== */
+const GAME = {
+  screen: "title", // title, select, hud, fishing, oshinagaki, result, epilogue, pause, settings, records, readme
+  prevScreen: "title",
+  mode: "2p", // story, 2p, 1p, fishing
+  titleIndex: 1, // Default cursor on ふたりで対戦 (Enter x3 -> 即開戦!)
+  selectStageIdx: 0,
+  p1Choice: 0,
+  p2Choice: 2,
+  selectStep: 0, // for 2P/story quick enter flow
+
+  // Runtime battle variables
+  stage: STAGES[0],
+  fighters: [],
+  puddles: [],
+  projectiles: [],
+  eggs: [],
+  knives: [],
+  particles: [],
+  timer: 99,
+  battleOver: false,
+  hitstop: 0,
+  slowMo: 0,
+  shake: 0,
+  deckRoll: 0,
+  deckPitch: 0,
+  waveTimer: 7.5,
+  waveActive: 0,
+  waveDir: 1,
+  boardKnifeTimer: 4.5,
+  matchStartTs: 0,
+  dialogueTimer: 0,
+  bannerTimer: 0,
+  elapsed: 0,
+
+  // Story progression
+  story: {
+    active: false,
+    heroId: "maguro",
+    opponents: [],
+    actIndex: 0, // 0..4 normal acts, 5 = final betrayal act!
+    retries: 0,
+    startTime: 0,
+    defeated: [],
+    inFinalAct: false,
+    finalPhase: "talk", // talk, dodge, stuck, escaped
+    finalTalkStep: 0,
+    finalKnivesDodged: 0,
+    finalKnifeTimer: 0,
+    finalStuckKnife: null,
+    netHp: 2,
+    tamoTimer: 0,
+    endingTimer: 0
+  },
+
+  // Fishing survival mode
+  fishing: {
+    active: false,
+    timeLeft: 60,
+    bobber: null,
+    bobberPos: new THREE.Vector3(0, 0, 2.5),
+    casted: false,
+    biteTimer: 0,
+    bitingFish: null,
+    reelProgress: 0,
+    fishPool: [],
+    team: [], // [{id, cm, hpMult, atkMult}]
+    teamIndex: 0,
+    enemyTeam: [],
+    enemyIndex: 0,
+    inSurvivalBattle: false
+  },
+
+  // Menu helper
+  titleItems: [
+    { id: "story", label: "ストーリー", note: "さしみにされたくない", hero: true },
+    { id: "2p", label: "ふたりで対戦", note: "Enter 3回で即開戦" },
+    { id: "1p", label: "ひとりで対戦", note: "CPU 3段階" },
+    { id: "fishing", label: "釣ってたたかう", note: "60秒釣り→団体戦" },
+    { id: "records", label: "きろく", note: "" },
+    { id: "settings", label: "せってい", note: "" }
+  ]
+};
+
+/* =====================================================================
+   8. INPUT (Keyboard + Gamepad API)
+   ===================================================================== */
+const keys = {};
+const justPressed = {};
+
+window.addEventListener("keydown", e => {
+  AUDIO.resume();
+  const code = e.code;
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(code)) {
+    e.preventDefault();
+  }
+  if (!keys[code]) justPressed[code] = true;
+  keys[code] = true;
+
+  if (code === "Escape") {
+    if (GAME.screen === "hud" || GAME.screen === "fishing") openPause();
+    else if (GAME.screen === "pause") closePause();
+    else if (["settings", "records", "readme"].includes(GAME.screen)) closeSubModal();
+    return;
+  }
+
+  handleMenuKey(code);
+});
+
+window.addEventListener("keyup", e => {
+  keys[e.code] = false;
+});
+
+function readGamepadInput(index) {
+  try {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const gp = pads[index];
+    if (!gp) return null;
+    const ax = Math.abs(gp.axes[0]) > 0.25 ? gp.axes[0] : 0;
+    const az = Math.abs(gp.axes[1]) > 0.25 ? gp.axes[1] : 0;
+    return {
+      dx: ax, dz: az,
+      jump: !!(gp.buttons[0] && gp.buttons[0].pressed), // A
+      light: !!(gp.buttons[2] && gp.buttons[2].pressed), // X
+      heavy: !!(gp.buttons[3] && gp.buttons[3].pressed), // Y
+      sp1: !!(gp.buttons[1] && gp.buttons[1].pressed), // B
+      sp2: !!(gp.buttons[5] && gp.buttons[5].pressed), // RB
+      ult: !!(gp.buttons[7] && gp.buttons[7].pressed), // RT
+      guard: !!(gp.buttons[4] && gp.buttons[4].pressed) || !!(gp.buttons[6] && gp.buttons[6].pressed), // LB/LT
+      throwBtn: !!(gp.buttons[9] && gp.buttons[9].pressed)
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+const gpPrev = [{}, {}];
+function getPlayerInput(playerNum) {
+  const solo = GAME.mode !== "2p";
+  let dx = 0, dz = 0;
+  let light = false, heavy = false, sp1 = false, sp2 = false, ult = false, guard = false, jump = false, throwBtn = false;
+
+  if (playerNum === 1) {
+    if (keys["KeyA"] || (solo && keys["ArrowLeft"])) dx -= 1;
+    if (keys["KeyD"] || (solo && keys["ArrowRight"])) dx += 1;
+    if (keys["KeyW"] || (solo && keys["ArrowUp"])) dz -= 1;
+    if (keys["KeyS"] || (solo && keys["ArrowDown"])) dz += 1;
+    light = justPressed["KeyF"] || justPressed["Enter"] || (solo && justPressed["KeyJ"]);
+    heavy = justPressed["KeyG"] || (solo && justPressed["KeyK"]);
+    sp1 = justPressed["KeyH"] || (solo && justPressed["KeyL"]);
+    sp2 = justPressed["KeyC"] || justPressed["KeyY"] || (solo && justPressed["KeyM"]) || (sp1 && (keys["ShiftLeft"] || keys["ShiftRight"]));
+    ult = justPressed["KeyT"] || (solo && justPressed["KeyI"]);
+    guard = !!(keys["KeyR"] || keys["ShiftLeft"] || (solo && (keys["KeyU"] || keys["ShiftRight"])));
+    jump = justPressed["Space"] || (solo && justPressed["KeyO"]);
+    throwBtn = justPressed["KeyV"] || (solo && justPressed["KeyN"]) || (light && heavy);
+  } else {
+    if (keys["ArrowLeft"]) dx -= 1;
+    if (keys["ArrowRight"]) dx += 1;
+    if (keys["ArrowUp"]) dz -= 1;
+    if (keys["ArrowDown"]) dz += 1;
+    light = justPressed["KeyJ"];
+    heavy = justPressed["KeyK"];
+    sp1 = justPressed["KeyL"];
+    sp2 = justPressed["KeyM"] || (sp1 && keys["ShiftRight"]);
+    ult = justPressed["KeyI"];
+    guard = !!(keys["KeyU"] || keys["ShiftRight"]);
+    jump = justPressed["KeyO"];
+    throwBtn = justPressed["KeyN"] || (light && heavy);
+  }
+
+  // Merge Gamepad
+  const gp = readGamepadInput(playerNum - 1);
+  if (gp) {
+    const prev = gpPrev[playerNum - 1];
+    dx += gp.dx; dz += gp.dz;
+    if (gp.light && !prev.light) light = true;
+    if (gp.heavy && !prev.heavy) heavy = true;
+    if (gp.sp1 && !prev.sp1) sp1 = true;
+    if (gp.sp2 && !prev.sp2) sp2 = true;
+    if (gp.ult && !prev.ult) ult = true;
+    if (gp.jump && !prev.jump) jump = true;
+    if (gp.throwBtn && !prev.throwBtn) throwBtn = true;
+    if (gp.guard) guard = true;
+    gpPrev[playerNum - 1] = gp;
+  }
+
+  const len = Math.hypot(dx, dz);
+  if (len > 1) { dx /= len; dz /= len; }
+  return { dx, dz, light, heavy, sp1, sp2, ult, guard, jump, throwBtn };
+}
+
+/* =====================================================================
+   9. DYNAMIC EFFECTS: PUDDLES, PROJECTILES, EGGS, KNIVES, PARTICLES
+   ===================================================================== */
+function clearDynamicObjects() {
+  while (dynamicGroup.children.length) dynamicGroup.remove(dynamicGroup.children[0]);
+  GAME.fighters = [];
+  GAME.puddles = [];
+  GAME.projectiles = [];
+  GAME.eggs = [];
+  GAME.knives = [];
+  GAME.particles = [];
+  tamoGroup.visible = false;
+  sternNetGroup.visible = true;
+  netSegments.forEach(s => { s.visible = true; s.position.y = s.userData.baseY ?? s.position.y; });
+  netRopeMat.emissive.setHex(0x000000);
+}
+
+// Store base net segment Y positions once
+netSegments.forEach(s => { s.userData.baseY = s.position.y; });
+
+function spawnPuddle(x, z, radius = 1.65) {
+  x = THREE.MathUtils.clamp(x, -DECK_HALF_X + 1.0, DECK_HALF_X - 1.0);
+  z = THREE.MathUtils.clamp(z, -DECK_HALF_Z + 0.9, DECK_HALF_Z - 0.9);
+  if (GAME.puddles.length >= 6) {
+    const old = GAME.puddles.shift();
+    dynamicGroup.remove(old.mesh);
+  }
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: 0x266c8e, transparent: true, opacity: 0.62,
+    roughness: 0.06, metalness: 0.25, clearcoat: 1.0, emissive: 0x000000
+  });
+  const mesh = new THREE.Mesh(new THREE.CircleGeometry(radius, 20), mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(x, GAME.stage.id === "board" ? 0.19 : 0.02, z);
+  mesh.scale.set(1.15, 0.88 + Math.random() * 0.25, 1);
+  dynamicGroup.add(mesh);
+  GAME.puddles.push({ x, z, r: radius, mesh, electricTimer: 0, life: 16 });
+}
+
+function isPointInPuddle(x, z) {
+  return GAME.puddles.find(p => Math.hypot(x - p.x, z - p.z) <= p.r * 1.08);
+}
+
+function spawnParticle(x, y, z, vx, vy, vz, color, size = 0.14, life = 0.45, gravity = 16) {
+  if (GAME.particles.length > 160) {
+    const old = GAME.particles.shift();
+    dynamicGroup.remove(old.mesh);
+  }
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(size, 6, 5),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 })
+  );
+  mesh.position.set(x, y, z);
+  dynamicGroup.add(mesh);
+  GAME.particles.push({ mesh, x, y, z, vx, vy, vz, life, maxLife: life, gravity });
+}
+
+function burstSplash(x, y, z, color = 0xcde9f8, count = 12, speed = 5.5) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 0.4 + Math.random() * speed;
+    spawnParticle(x, y, z, Math.cos(a) * sp, 1.5 + Math.random() * 4.5, Math.sin(a) * sp, color, 0.08 + Math.random() * 0.1, 0.35 + Math.random() * 0.35, 18);
+  }
+}
+
+function spawnEggTsunami(owner) {
+  const dir = owner.facingX >= 0 ? 1 : -1;
+  const eggMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffd27a, emissive: 0x6b460a, emissiveIntensity: 0.25,
+    transparent: true, opacity: 0.84, roughness: 0.12, clearcoat: 1.0
+  });
+  const eggGeom = new THREE.SphereGeometry(0.18, 7, 6);
+  for (let i = 0; i < 110; i++) {
+    const m = new THREE.Mesh(eggGeom, eggMat);
+    const sx = owner.x + dir * (0.4 + Math.random() * 1.6);
+    const sz = owner.z + (Math.random() - 0.5) * 8.6;
+    const sy = 0.5 + Math.random() * 2.4;
+    m.position.set(sx, sy, sz);
+    m.scale.setScalar(0.65 + Math.random() * 1.15);
+    dynamicGroup.add(m);
+    GAME.eggs.push({
+      mesh: m, ownerId: owner.slot,
+      x: sx, y: sy, z: sz,
+      vx: dir * (7 + Math.random() * 9.5),
+      vy: 1.5 + Math.random() * 4.8,
+      vz: (Math.random() - 0.5) * 3.0,
+      life: 2.3 + Math.random() * 1.0,
+      hitDone: false
+    });
+  }
+  AUDIO.taiko();
+  showBanner("卵 三 億 個", "（物理演算で甲板が埋まる）", 1.8);
+}
+
+function spawnProjectile(owner, kind, dirX, dirZ, speed, dmg) {
+  let color = 0x8ad8ff, radius = 0.26, life = 1.8;
+  if (kind === "poison") { color = 0x7ec954; radius = 0.28; }
+  if (kind === "electric") { color = 0x79f2ff; radius = 0.3; }
+  if (kind === "water") { color = 0x4db8e8; radius = 0.22; life = 1.6; }
+  if (kind === "beam") { color = 0x9cf7ff; radius = 0.62; life = 0.55; }
+  if (kind === "flash") { color = 0xfff3b0; radius = 0.9; life = 0.35; }
+
+  const geom = kind === "beam"
+    ? new THREE.CylinderGeometry(0.45, 0.45, 11.5, 10)
+    : new THREE.SphereGeometry(radius, 10, 8);
+  if (kind === "beam") geom.rotateZ(Math.PI / 2);
+
+  const mesh = new THREE.Mesh(geom, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: kind === "flash" ? 0.5 : 0.92 }));
+  mesh.position.set(owner.x + dirX * (kind === "beam" ? 5.8 : 1.05), 0.72, owner.z + dirZ * 0.6);
+  dynamicGroup.add(mesh);
+
+  GAME.projectiles.push({
+    mesh, kind, ownerSlot: owner.slot,
+    x: mesh.position.x, y: 0.72, z: mesh.position.z,
+    vx: kind === "beam" ? 0 : dirX * speed,
+    vz: kind === "beam" ? 0 : dirZ * speed,
+    radius: kind === "beam" ? 5.6 : radius + 0.32,
+    dmg, life, hitIds: new Set()
+  });
+}
+
+function spawnFallingKnife(tx, tz, isGiantStuck = false) {
+  const teleMat = new THREE.MeshBasicMaterial({ color: 0xd9382e, transparent: true, opacity: 0.58, side: THREE.DoubleSide });
+  const r = isGiantStuck ? 1.55 : 0.95;
+  const tele = new THREE.Mesh(new THREE.RingGeometry(r * 0.55, r, 24), teleMat);
+  tele.rotation.x = -Math.PI / 2;
+  tele.position.set(tx, GAME.stage.id === "board" ? 0.2 : 0.04, tz);
+  dynamicGroup.add(tele);
+
+  // Build shiny 3D deba knife
+  const kg = new THREE.Group();
+  const blade = new THREE.Mesh(
+    new THREE.BoxGeometry(isGiantStuck ? 0.22 : 0.14, isGiantStuck ? 4.4 : 2.8, isGiantStuck ? 1.35 : 0.85),
+    new THREE.MeshPhysicalMaterial({ color: 0xdbe3ea, metalness: 0.9, roughness: 0.14, clearcoat: 1.0 })
+  );
+  blade.position.y = isGiantStuck ? 2.1 : 1.3;
+  kg.add(blade);
+  const handle = new THREE.Mesh(
+    new THREE.CylinderGeometry(isGiantStuck ? 0.22 : 0.14, isGiantStuck ? 0.24 : 0.15, isGiantStuck ? 1.9 : 1.2, 10),
+    new THREE.MeshStandardMaterial({ color: 0x3b2a1c, roughness: 0.78 })
+  );
+  handle.position.y = isGiantStuck ? 5.0 : 3.2;
+  kg.add(handle);
+  kg.position.set(tx, 16, tz);
+  kg.rotation.y = (Math.random() - 0.5) * 0.35;
+  dynamicGroup.add(kg);
+
+  const knife = { mesh: kg, tele, x: tx, z: tz, y: 16, delay: isGiantStuck ? 0.85 : 0.92, state: "warn", stayTimer: isGiantStuck ? 999 : 1.25, isGiantStuck };
+  GAME.knives.push(knife);
+  return knife;
+}
+
+function triggerScreenFlash(opacity = 0.45) {
+  const fl = document.getElementById("flash-layer");
+  fl.style.opacity = String(opacity);
+  setTimeout(() => { fl.style.opacity = "0"; }, 70);
+}
+
+function showBanner(main, sub = "", dur = 1.6) {
+  const bm = document.getElementById("banner-main");
+  const bs = document.getElementById("banner-sub");
+  bm.textContent = main;
+  bs.textContent = sub;
+  bm.classList.add("show");
+  bs.classList.toggle("show", !!sub);
+  GAME.bannerTimer = dur;
+}
+
+function showDialogue(speaker, text, dur = 3.2) {
+  const wrap = document.getElementById("hud-dialogue");
+  document.getElementById("dlg-speaker").textContent = speaker;
+  document.getElementById("dlg-text").textContent = text;
+  wrap.classList.add("show");
+  GAME.dialogueTimer = dur;
+}
+
+/* =====================================================================
+   10. FIGHTER CREATION & COMBAT SYSTEM (FLOP-FU + MARKET VALUE ¥/kg)
+   ===================================================================== */
+function createFighter(spec, slot, startX, startZ, isCpu, bonusMult = { hp: 1, atk: 1 }) {
+  const built = MESH_GEN.buildFish(spec.id);
+  dynamicGroup.add(built.root);
+  dynamicGroup.add(built.shadow);
+  const maxHp = Math.round(spec.hp * bonusMult.hp);
+  return {
+    spec, slot, isCpu,
+    built,
+    x: startX, y: 0, z: startZ,
+    vx: 0, vy: 0, vz: 0,
+    facingX: slot === 1 ? 1 : -1,
+    yaw: slot === 1 ? 0 : Math.PI,
+    maxHp,
+    hp: maxHp,
+    freshMax: maxHp, // 鮮度上限（乾燥で減少、水たまりで回復）
+    sp: 0, // 0..100 気迫（超必殺）
+    price: spec.basePrice, // 時価 ¥/kg
+    comboCount: 0,
+    comboTimer: 0,
+
+    // Action states
+    state: "idle", // idle, attack, down, hitstun, stuck, stun, swallowed, guard, dash, sunbathe, release
+    stateTimer: 0,
+    attackKind: "",
+    attackHitDone: false,
+    comboStep: 0,
+    armor: false,
+    guardActiveTime: 0, // Tracks exact guard start time for Just Parry!
+    parryWindow: 0,
+    flopPhase: 0,
+    momentum: 0, // Maguro
+    inflate: 0, // Harisenbon 0..1
+    inflateTimer: 0,
+    poisonTimer: 0,
+    shockTimer: 0,
+    blindTimer: 0,
+    sunStun: 0, // Manbo dizziness buildup
+    swallowTarget: null,
+    swallowTimer: 0,
+    struggleCount: 0,
+    atkMult: bonusMult.atk,
+    slipTimer: 0,
+    aiCooldown: 0.4,
+    aiDecision: "approach",
+    billStuckCount: 0
+  };
+}
+
+function addMarketValue(fighter, amount) {
+  fighter.price = Math.min(980000, Math.round(fighter.price + amount));
+  if (fighter.slot === 1 && fighter.price > RECORDS.maxPrice) {
+    RECORDS.maxPrice = fighter.price;
+    safeSave("goku_fishking_records_v1", RECORDS);
+  }
+}
+
+function applyDamage(attacker, defender, rawDmg, kbX, kbY, kbZ, opts = {}) {
+  if (GAME.battleOver || defender.state === "swallowed" || defender.state === "release") return false;
+
+  // Harisenbon inflated: immune to throws & reflect thorns!
+  if (opts.isThrow && defender.inflate > 0.35) {
+    AUDIO.slap(false);
+    showBanner("弾き返し", "膨張中は投げられない", 0.9);
+    if (attacker) applyDamage(null, attacker, 38, -attacker.facingX * 4, 2.5, 0, { reflect: true });
+    return false;
+  }
+
+  // Guard & Just Parry (ウロコ受け流し)
+  if (!opts.unblockable && !opts.reflect && defender.state === "guard" && defender.y < 0.8) {
+    if (defender.parryWindow > 0) {
+      // JUST PARRY!
+      AUDIO.parry();
+      GAME.hitstop = 0.13;
+      GAME.slowMo = 0.36;
+      triggerScreenFlash(0.32);
+      burstSplash(defender.x, defender.y + 0.9, defender.z, 0xf2e3aa, 16, 6.2);
+      defender.sp = Math.min(100, defender.sp + 26);
+      defender.state = "idle";
+      defender.stateTimer = 0;
+      addMarketValue(defender, 18500);
+      showBanner("受け流し", "時価急騰 +¥18,500", 1.0);
+      if (attacker) {
+        attacker.state = "hitstun";
+        attacker.stateTimer = 0.48;
+        attacker.vx = -Math.sign(kbX || 1) * 4.5;
+      }
+      return false;
+    }
+    // Normal guard (chip reduced)
+    const chip = Math.round(rawDmg * 0.14);
+    defender.hp = Math.max(1, defender.hp - chip);
+    defender.vx += kbX * 0.32;
+    defender.vz += kbZ * 0.25;
+    defender.sp = Math.min(100, defender.sp + 5);
+    AUDIO.slap(false);
+    burstSplash((defender.x + (attacker ? attacker.x : defender.x)) * 0.5, 0.8, defender.z, 0xe8f0f6, 5, 3);
+    return false;
+  }
+
+  // Armor check (Maguro rush)
+  let dmg = Math.round(rawDmg * (attacker ? attacker.atkMult : 1.0));
+  if (attacker && attacker.spec.id === "maguro") {
+    const mult = attacker.momentum > 0.2 ? 1.0 + attacker.momentum * 0.45 : 0.78;
+    dmg = Math.round(dmg * mult);
+  }
+
+  // Harisenbon thorn reflection
+  if (attacker && !opts.reflect && !opts.projectile && defender.inflate > 0.35) {
+    attacker.hp = Math.max(1, attacker.hp - 44);
+    attacker.poisonTimer = Math.max(attacker.poisonTimer, 4.2);
+    burstSplash(attacker.x, 0.9, attacker.z, 0x8ad856, 8, 4.5);
+  }
+
+  defender.hp = Math.max(0, defender.hp - dmg);
+  defender.sp = Math.min(100, defender.sp + 9);
+
+  if (attacker) {
+    attacker.sp = Math.min(100, attacker.sp + 11);
+    attacker.comboCount += 1;
+    attacker.comboTimer = 2.0;
+    addMarketValue(attacker, dmg * 22 + attacker.comboCount * 1400);
+  }
+
+  if (opts.poison) defender.poisonTimer = Math.max(defender.poisonTimer, 5.0);
+  if (opts.shock) defender.shockTimer = Math.max(defender.shockTimer, 0.95);
+  if (opts.blind) defender.blindTimer = Math.max(defender.blindTimer, 2.2);
+
+  // Manbo easy faint mechanic
+  if (defender.spec.id === "manbo" && rawDmg >= 60) {
+    defender.sunStun += rawDmg * 0.45;
+    if (defender.sunStun >= 100 && defender.state !== "stun") {
+      defender.state = "stun";
+      defender.stateTimer = 2.4;
+      defender.sunStun = 0;
+      showBanner("気絶", "（マンボウは腹を上にした）", 1.2);
+    }
+  }
+
+  // Teppou sniper air shoot-down guarantee
+  let finalKbY = kbY;
+  if (opts.antiAir && defender.y > 0.45) {
+    finalKbY = -12;
+    defender.state = "down";
+    defender.stateTimer = 1.15;
+    showBanner("撃ち落とし", "", 0.8);
+  }
+
+  // Knockback scaled by weight & Harisenbon inflate!
+  const wScale = defender.spec.weight * (defender.inflate > 0.35 ? 2.6 : 1.0);
+  if (!defender.armor) {
+    defender.vx = kbX / wScale;
+    defender.vz = kbZ / wScale;
+    defender.vy = Math.max(defender.vy, finalKbY / Math.sqrt(wScale));
+
+    if (kbY >= 4.2 || rawDmg >= 90 || opts.knockdown) {
+      if (defender.state !== "stun") {
+        defender.state = "down";
+        defender.stateTimer = 1.05;
+      }
+    } else if (defender.state !== "down" && defender.state !== "stun") {
+      defender.state = "hitstun";
+      defender.stateTimer = Math.min(0.45, 0.14 + rawDmg * 0.0022);
+    }
+  }
+
+  // Hitstop, FX & Audio
+  const isHeavy = rawDmg >= 80;
+  GAME.hitstop = isHeavy ? 0.075 : 0.032;
+  GAME.shake = Math.max(GAME.shake, (isHeavy ? 0.36 : 0.14) * SETTINGS.shake);
+  AUDIO.slap(isHeavy);
+  burstSplash(defender.x, defender.y + 0.85, defender.z, opts.shock ? 0x7df5ff : (opts.poison ? 0x7dd450 : 0xddeef7), isHeavy ? 14 : 7, isHeavy ? 6.5 : 4.2);
+
+  // Instant HP KO check
+  if (defender.hp <= 0) {
+    finishMatch(attacker || GAME.fighters.find(f => f !== defender), defender, "一本");
+  }
+  return true;
+}
+
+function triggerElectrocute(owner) {
+  let chainHit = false;
+  GAME.puddles.forEach(p => {
+    p.electricTimer = 1.1;
+    p.mesh.material.emissive.setHex(0x4ae8ff);
+    GAME.fighters.forEach(f => {
+      if (f.slot !== owner.slot && Math.hypot(f.x - p.x, f.z - p.z) <= p.r * 1.25 && f.y < 0.7) {
+        applyDamage(owner, f, 95, Math.sign(f.x - owner.x || 1) * 5.2, 4.5, 0, { shock: true, projectile: true });
+        chainHit = true;
+      }
+    });
+  });
+  if (chainHit) {
+    AUDIO.zap();
+    showBanner("感電通電", "水たまりから全域伝導", 1.1);
+  }
+}
+
+function performAction(f, inp) {
+  if (f.state === "down" || f.state === "hitstun" || f.state === "stun" || f.state === "stuck" || f.state === "release") return;
+
+  // Struggling inside Anglerfish stomach!
+  if (f.state === "swallowed") {
+    if (inp.light || inp.heavy || inp.jump || inp.sp1) {
+      f.struggleCount += 1;
+      burstSplash(f.x, 1.0, f.z, 0xffffff, 3, 2);
+      if (f.struggleCount >= 6) {
+        const angler = GAME.fighters.find(o => o.swallowTarget === f);
+        if (angler) spitOutTarget(angler);
+      }
+    }
+    return;
+  }
+
+  // Guard / Just Parry
+  if (inp.guard && !inp.sp2 && !inp.ult && f.state !== "attack" && f.state !== "dash") {
+    if (f.state !== "guard") {
+      f.state = "guard";
+      f.parryWindow = 0.22; // Generous crisp parry window
+    }
+    return;
+  } else if (f.state === "guard" && !inp.guard) {
+    f.state = "idle";
+  }
+
+  if (f.state === "attack" || f.state === "dash" || f.state === "sunbathe") return;
+
+  const opp = GAME.fighters.find(o => o !== f);
+
+  // Jump (跳ね)
+  if (inp.jump && f.y <= 0.05) {
+    f.vy = 9.2;
+    f.y = 0.06;
+    AUDIO.splash();
+    burstSplash(f.x, 0.1, f.z, 0xd8eef8, 6, 3.2);
+    return;
+  }
+
+  // Throw (投げ)
+  if (inp.throwBtn && opp && Math.hypot(opp.x - f.x, opp.z - f.z) < 2.35 && opp.y < 0.8) {
+    f.state = "attack"; f.attackKind = "throw"; f.stateTimer = 0.36; f.attackHitDone = false;
+    AUDIO.slap(false);
+    applyDamage(f, opp, 78, f.facingX * 11.2, 5.4, (Math.random() - 0.5) * 3, { isThrow: true, unblockable: true, knockdown: true });
+    return;
+  }
+
+  // Super / Ecological Ultimate (生態奥義)
+  if (inp.ult && f.sp >= 100) {
+    f.sp = 0;
+    addMarketValue(f, 35000);
+    f.state = "attack"; f.attackKind = "ult"; f.stateTimer = 0.9; f.attackHitDone = false; f.armor = true;
+    AUDIO.taiko();
+    triggerScreenFlash(0.28);
+    if (f.spec.id === "maguro") {
+      showBanner("大 回 遊", "", 1.4);
+      f.state = "dash"; f.stateTimer = 1.65; f.attackKind = "ult_maguro";
+      f.vx = f.facingX * 19.5;
+    } else if (f.spec.id === "kajiki") {
+      showBanner("黒 潮 貫 通", "", 1.4);
+      f.vx = f.facingX * 22.0; f.state = "dash"; f.stateTimer = 0.72; f.attackKind = "ult_kajiki";
+    } else if (f.spec.id === "harisenbon") {
+      showBanner("針 千 本 乱 舞", "", 1.4);
+      f.inflate = 1.0; f.inflateTimer = 5.5;
+      f.state = "dash"; f.stateTimer = 1.8; f.attackKind = "ult_hari";
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        spawnProjectile(f, "poison", Math.cos(a), Math.sin(a), 8.2, 58);
+      }
+    } else if (f.spec.id === "unagi") {
+      showBanner("高 圧 電 撃 光 線", "", 1.4);
+      AUDIO.zap();
+      spawnProjectile(f, "beam", f.facingX, 0, 0, 175);
+      triggerElectrocute(f);
+    } else if (f.spec.id === "manbo") {
+      spawnEggTsunami(f);
+    } else if (f.spec.id === "teppou") {
+      showBanner("水 流 一 斉 射 撃", "", 1.4);
+      f.vx = -f.facingX * 5.0;
+      for (let i = -2; i <= 2; i++) {
+        AUDIO.squirt();
+        spawnProjectile(f, "water", f.facingX, i * 0.22, 13.5, 52);
+        spawnPuddle(f.x + f.facingX * (2.8 + Math.abs(i) * 0.8), f.z + i * 1.1, 1.4);
+      }
+    } else if (f.spec.id === "ankou") {
+      showBanner("誘 引 大 捕 食", "", 1.4);
+      if (opp && Math.hypot(opp.x - f.x, opp.z - f.z) < 9.5) {
+        opp.vx = (f.x - opp.x) * 4.5;
+        opp.vz = (f.z - opp.z) * 4.5;
+        if (Math.hypot(opp.x - f.x, opp.z - f.z) < 4.5) beginSwallow(f, opp, 115);
+      }
+    }
+    return;
+  }
+
+  // Special 2 (必殺2)
+  if (inp.sp2) {
+    if (f.spec.id === "maguro") {
+      f.state = "attack"; f.attackKind = "sp2"; f.stateTimer = 0.42; f.attackHitDone = false;
+      f.vy = 8.4; f.vx = f.facingX * 5.2;
+      AUDIO.slap(true);
+    } else if (f.spec.id === "kajiki") {
+      f.state = "attack"; f.attackKind = "sp2"; f.stateTimer = 0.5; f.attackHitDone = false;
+      f.vy = 7.4; f.vx = f.facingX * 8.5;
+      AUDIO.knifeSwoosh();
+    } else if (f.spec.id === "harisenbon") {
+      f.inflate = 1.0; f.inflateTimer = 5.2;
+      burstSplash(f.x, 0.8, f.z, 0xd8c890, 12, 5.2);
+      AUDIO.slap(true);
+      if (opp && Math.hypot(opp.x - f.x, opp.z - f.z) < 2.9) {
+        applyDamage(f, opp, 55, Math.sign(opp.x - f.x || 1) * 9.5, 4.2, 0, { poison: true });
+      }
+    } else if (f.spec.id === "unagi") {
+      AUDIO.zap();
+      spawnProjectile(f, "electric", f.facingX, 0, 0.1, 68);
+      triggerElectrocute(f);
+      f.state = "attack"; f.attackKind = "sp2"; f.stateTimer = 0.35; f.attackHitDone = true;
+      if (opp && Math.hypot(opp.x - f.x, opp.z - f.z) < 3.6) {
+        applyDamage(f, opp, 82, Math.sign(opp.x - f.x || 1) * 8.2, 3.8, 0, { shock: true });
+      }
+    } else if (f.spec.id === "manbo") {
+      f.state = "sunbathe"; f.stateTimer = 1.45;
+      f.freshMax = Math.min(f.maxHp, f.freshMax + 150);
+      f.hp = Math.min(f.freshMax, f.hp + 135);
+      showBanner("ひなたぼっこ", "体力・鮮度回復", 0.9);
+      AUDIO.chime();
+    } else if (f.spec.id === "teppou") {
+      AUDIO.squirt();
+      spawnPuddle(f.x + f.facingX * 2.4, f.z, 1.9);
+      spawnPuddle(f.x + f.facingX * 4.4, f.z + (Math.random() - 0.5) * 0.8, 1.6);
+      burstSplash(f.x + f.facingX * 2.5, 0.3, f.z, 0x5cc4f0, 12, 4.5);
+    } else if (f.spec.id === "ankou") {
+      f.state = "attack"; f.attackKind = "sp2_swallow"; f.stateTimer = 0.45; f.attackHitDone = false;
+      f.vx = f.facingX * 6.5;
+      AUDIO.swallow();
+    }
+    return;
+  }
+
+  // Special 1 (必殺1)
+  if (inp.sp1) {
+    if (f.spec.id === "maguro") {
+      f.state = "dash"; f.attackKind = "sp1_armor"; f.stateTimer = 0.55; f.armor = true; f.attackHitDone = false;
+      f.vx = f.facingX * 13.8;
+      AUDIO.slap(true);
+    } else if (f.spec.id === "kajiki") {
+      f.state = "dash"; f.attackKind = "sp1_kajiki"; f.stateTimer = 0.5; f.attackHitDone = false;
+      f.vx = f.facingX * 15.8;
+      AUDIO.knifeSwoosh();
+    } else if (f.spec.id === "harisenbon") {
+      spawnProjectile(f, "poison", f.facingX, 0, 10.2, 62);
+      AUDIO.squirt();
+    } else if (f.spec.id === "unagi") {
+      spawnProjectile(f, "electric", f.facingX, 0, 11.4, 65);
+      AUDIO.zap();
+    } else if (f.spec.id === "manbo") {
+      f.state = "attack"; f.attackKind = "sp1_press"; f.stateTimer = 0.62; f.attackHitDone = false;
+      f.vy = 10.5; f.vx = f.facingX * 4.5;
+      AUDIO.slap(true);
+    } else if (f.spec.id === "teppou") {
+      spawnProjectile(f, "water", f.facingX, 0, 16.5, 58);
+      AUDIO.squirt();
+    } else if (f.spec.id === "ankou") {
+      spawnProjectile(f, "flash", f.facingX, 0, 0, 40);
+      triggerScreenFlash(0.25);
+      AUDIO.chime();
+      if (opp && Math.hypot(opp.x - f.x, opp.z - f.z) < 5.0) {
+        applyDamage(f, opp, 42, Math.sign(opp.x - f.x || 1) * 3.0, 1.5, 0, { blind: true });
+      }
+    }
+    return;
+  }
+
+  // Heavy (強 / 魚雷突進)
+  if (inp.heavy) {
+    f.state = "attack"; f.attackKind = "heavy"; f.stateTimer = 0.44; f.attackHitDone = false;
+    f.vx = f.facingX * (f.spec.id === "kajiki" ? 13.5 : 8.5);
+    AUDIO.knifeSwoosh();
+    return;
+  }
+
+  // Light (弱 / 尾ビレ三連撃)
+  if (inp.light) {
+    f.comboStep = (f.comboStep % 3) + 1;
+    f.state = "attack"; f.attackKind = "light"; f.stateTimer = 0.22; f.attackHitDone = false;
+    f.vx += f.facingX * 3.2;
+    return;
+  }
+}
+
+function beginSwallow(angler, target, bonusDmg = 0) {
+  if (target.inflate > 0.35) {
+    // Trying to swallow an inflated Harisenbon hurts the angler!
+    applyDamage(target, angler, 95, -angler.facingX * 7, 3, 0, { poison: true, reflect: true });
+    showBanner("喉に刺さった", "", 1.1);
+    return;
+  }
+  angler.swallowTarget = target;
+  angler.swallowTimer = 2.6;
+  target.state = "swallowed";
+  target.struggleCount = 0;
+  target.built.root.visible = false;
+  target.built.shadow.visible = false;
+  if (bonusDmg) target.hp = Math.max(1, target.hp - bonusDmg);
+  AUDIO.swallow();
+  showBanner("丸 の み", "（連打で脱出）", 1.2);
+}
+
+function spitOutTarget(angler) {
+  const t = angler.swallowTarget;
+  if (!t) return;
+  angler.swallowTarget = null;
+  t.built.root.visible = true;
+  t.built.shadow.visible = true;
+  t.x = angler.x + angler.facingX * 1.4;
+  t.z = angler.z;
+  t.y = 0.9;
+  t.state = "down";
+  t.stateTimer = 0.95;
+  t.vx = angler.facingX * 12.6;
+  t.vy = 5.2;
+  AUDIO.splash();
+  burstSplash(t.x, 1.0, t.z, 0xbce6f7, 14, 6);
+}
+
+function updateFighterPhysics(f, inp, dt) {
+  const opp = GAME.fighters.find(o => o !== f);
+
+  // Cooldowns & status timers
+  if (f.parryWindow > 0) f.parryWindow -= dt;
+  if (f.comboTimer > 0) { f.comboTimer -= dt; if (f.comboTimer <= 0) f.comboCount = 0; }
+  if (f.shockTimer > 0) f.shockTimer -= dt;
+  if (f.blindTimer > 0) f.blindTimer -= dt;
+  if (f.slipTimer > 0) f.slipTimer -= dt;
+  if (f.poisonTimer > 0) {
+    f.poisonTimer -= dt;
+    f.hp = Math.max(1, f.hp - 18 * dt);
+  }
+  if (f.inflateTimer > 0) {
+    f.inflateTimer -= dt;
+    f.inflate = THREE.MathUtils.lerp(f.inflate, 1, dt * 8);
+  } else {
+    f.inflate = THREE.MathUtils.lerp(f.inflate, 0, dt * 5);
+  }
+
+  // Freshness mechanic (乾燥 & 水たまり回復)
+  const puddle = isPointInPuddle(f.x, f.z);
+  if (puddle && f.y < 0.35) {
+    f.freshMax = Math.min(f.maxHp, f.freshMax + 34 * dt);
+    if (f.hp < f.freshMax && !GAME.battleOver) f.hp = Math.min(f.freshMax, f.hp + 1.5 * dt);
+    // Slippery puddle when Teppou sprayed it!
+    if (f.slipTimer <= 0 && Math.abs(f.vx) + Math.abs(f.vz) > 6.5 && Math.random() < dt * 0.45) {
+      f.slipTimer = 0.8;
+      f.vx *= 1.45;
+      f.vz *= 1.45;
+    }
+  } else if (!GAME.story.inFinalAct && !GAME.battleOver) {
+    const isMoving = Math.hypot(f.vx, f.vz) > 1.8;
+    const dryRate = f.spec.id === "maguro" && !isMoving ? 15.0 : 5.4;
+    f.freshMax = Math.max(f.maxHp * 0.38, f.freshMax - dryRate * dt);
+    if (f.hp > f.freshMax) f.hp = f.freshMax;
+  }
+
+  // Maguro momentum buildup
+  if (f.spec.id === "maguro") {
+    if (Math.hypot(inp.dx, inp.dz) > 0.25 && f.state === "idle") {
+      f.momentum = Math.min(1, f.momentum + dt * 0.72);
+    } else {
+      f.momentum = Math.max(0, f.momentum - dt * 0.65);
+    }
+  }
+
+  // Swallowed fish follows angler belly
+  if (f.state === "swallowed") {
+    const angler = GAME.fighters.find(o => o.swallowTarget === f);
+    if (angler) { f.x = angler.x; f.z = angler.z; f.y = angler.y; }
+    return;
+  }
+  if (f.swallowTarget) {
+    f.swallowTimer -= dt;
+    f.swallowTarget.hp = Math.max(1, f.swallowTarget.hp - 48 * dt);
+    if (f.swallowTimer <= 0) spitOutTarget(f);
+  }
+
+  // State machine movement
+  const speedBoost = f.spec.id === "maguro" ? (1 + f.momentum * 0.38) : 1;
+  const effFriction = GAME.stage.friction * (puddle ? 0.55 : 1.0);
+
+  if (f.state === "idle" || f.state === "guard") {
+    const moveMult = f.state === "guard" ? 0.3 : 1.0;
+    const accel = (GAME.stage.id === "ice" ? 13.5 : 28.0) * moveMult;
+    f.vx += inp.dx * accel * speedBoost * dt;
+    f.vz += inp.dz * accel * 0.78 * speedBoost * dt;
+    if (Math.abs(inp.dx) > 0.15) f.facingX = inp.dx > 0 ? 1 : -1;
+    else if (opp && f.state === "idle" && !GAME.story.inFinalAct) f.facingX = opp.x >= f.x ? 1 : -1;
+    // Apply wave gravity slope
+    f.vx += Math.sin(GAME.deckRoll) * -22.5 * dt;
+    f.vz += Math.sin(GAME.deckPitch) * 16.0 * dt;
+    // Friction
+    const damp = Math.exp(-effFriction * dt);
+    f.vx *= damp; f.vz *= damp;
+    // Clamp top speed
+    const maxSpd = f.spec.speed * speedBoost * (f.inflate > 0.35 ? 0.78 : 1);
+    const spd = Math.hypot(f.vx, f.vz);
+    if (spd > maxSpd && GAME.stage.id !== "ice") { f.vx = f.vx / spd * maxSpd; f.vz = f.vz / spd * maxSpd; }
+  } else if (f.state === "dash") {
+    f.stateTimer -= dt;
+    if (f.attackKind === "ult_maguro") {
+      if (f.x > DECK_HALF_X - 1.2) { f.vx = -Math.abs(f.vx); f.facingX = -1; }
+      if (f.x < -DECK_HALF_X + 1.2) { f.vx = Math.abs(f.vx); f.facingX = 1; }
+    } else if (f.attackKind === "ult_hari") {
+      f.vx += Math.sin(GAME.elapsed * 9) * 16 * dt;
+      f.vz += Math.cos(GAME.elapsed * 7) * 14 * dt;
+      if (Math.random() < dt * 8) spawnProjectile(f, "poison", Math.cos(GAME.elapsed * 12), Math.sin(GAME.elapsed * 12), 7.5, 36);
+    }
+    if (opp && Math.hypot(opp.x - f.x, opp.z - f.z) < (f.inflate > 0.35 ? 2.4 : 1.85) && !f.attackHitDone) {
+      f.attackHitDone = f.attackKind !== "ult_maguro" && f.attackKind !== "ult_hari";
+      applyDamage(f, opp, f.attackKind.startsWith("ult") ? 88 : 96, f.facingX * 12.8, 5.2, 0, { knockdown: true });
+    }
+    if (f.stateTimer <= 0) {
+      f.state = "idle"; f.armor = false;
+      // Kajiki misses heavy spear -> STICKS INTO DECK!
+      if (f.spec.id === "kajiki" && !f.attackHitDone && f.attackKind === "sp1_kajiki") {
+        f.state = "stuck"; f.stateTimer = 1.25; f.billStuckCount++;
+        AUDIO.billStuck();
+        showBanner("吻が刺さった", "（尾ビレだけ動く）", 1.1);
+      }
+    }
+  } else if (f.state === "attack") {
+    f.stateTimer -= dt;
+    f.vx *= Math.exp(-3.5 * dt);
+    f.vz *= Math.exp(-3.5 * dt);
+    if (!f.attackHitDone && opp && f.stateTimer < (f.attackKind === "light" ? 0.16 : 0.3)) {
+      const range = f.spec.id === "kajiki" ? 3.2 : (f.attackKind === "heavy" ? 2.5 : 2.15);
+      if (Math.hypot(opp.x - f.x, opp.z - f.z) < range && Math.abs(opp.y - f.y) < 1.8) {
+        f.attackHitDone = true;
+        if (f.attackKind === "sp2_swallow") {
+          beginSwallow(f, opp, 40);
+        } else if (f.attackKind === "sp1_press") {
+          applyDamage(f, opp, 118, f.facingX * 10.5, 5.6, 0, { knockdown: true });
+        } else if (f.attackKind === "heavy") {
+          applyDamage(f, opp, 92, f.facingX * 11.4, 4.4, (opp.z - f.z) * 1.4, { knockdown: true });
+        } else if (f.attackKind === "sp2") {
+          applyDamage(f, opp, 80, f.facingX * 8.2, 6.2, 0, { knockdown: true });
+        } else {
+          applyDamage(f, opp, 42 + f.comboStep * 8, f.facingX * (4.0 + f.comboStep * 1.6), 1.4, 0);
+        }
+      }
+    }
+    if (f.stateTimer <= 0) {
+      if (f.spec.id === "kajiki" && f.attackKind === "heavy" && !f.attackHitDone) {
+        f.state = "stuck"; f.stateTimer = 1.05;
+        AUDIO.billStuck();
+        showBanner("抜けない", "", 0.85);
+      } else {
+        f.state = "idle"; f.armor = false;
+      }
+    }
+  } else if (f.state === "down") {
+    f.stateTimer -= dt;
+    // ビチビチ flopping physics!
+    f.flopPhase += dt * 16;
+    if (f.y <= 0.04 && Math.sin(f.flopPhase) > 0.88) {
+      f.vy = 2.6 + Math.random() * 1.4;
+      f.vx += (Math.random() - 0.5) * 3.4 + (Math.sign(f.x) * 0.9);
+      f.vz += (Math.random() - 0.5) * 2.2;
+      AUDIO.slap(false);
+    }
+    f.vx *= Math.exp(-2.8 * dt);
+    f.vz *= Math.exp(-2.8 * dt);
+    if (f.stateTimer <= 0) f.state = "idle";
+  } else if (f.state === "hitstun" || f.state === "stun" || f.state === "stuck" || f.state === "sunbathe") {
+    f.stateTimer -= dt;
+    f.vx *= Math.exp(-4.5 * dt);
+    f.vz *= Math.exp(-4.5 * dt);
+    if (f.stateTimer <= 0) f.state = "idle";
+  }
+
+  // Gravity & Integrate
+  f.vy -= 22.0 * dt;
+  f.x += f.vx * dt;
+  f.y += f.vy * dt;
+  f.z += f.vz * dt;
+  if (f.y < 0) { f.y = 0; f.vy = 0; }
+
+  // Final act stern net break check!
+  if (GAME.story.inFinalAct) {
+    if (GAME.story.finalPhase === "dodge") {
+      // Trying to jump off early -> Tamo net scoops back!
+      if (Math.abs(f.x) > DECK_HALF_X - 0.1 || f.z < -DECK_HALF_Z + 0.25) {
+        triggerTamoReturn(f);
+      }
+    } else if (GAME.story.finalPhase === "stuck") {
+      // Attack or ram stern net at back (z < -4.2)!
+      if (f.z < -DECK_HALF_Z + 1.05 && (f.state === "attack" || f.state === "dash" || Math.hypot(f.vx, f.vz) > 5.0)) {
+        if (GAME.story.netHp > 0 && (f.state === "attack" || f.state === "dash" || f.z < -DECK_HALF_Z + 0.65)) {
+          GAME.story.netHp -= 1;
+          f.vz = 5.0;
+          AUDIO.ropeSnap();
+          burstSplash(f.x, 0.9, -DECK_HALF_Z, 0xa89270, 12, 5.5);
+          if (GAME.story.netHp <= 0) {
+            netSegments.forEach(s => { s.visible = false; });
+            showBanner("網 が 切 れ た", "", 1.4);
+          } else {
+            netSegments.slice(0, 2).forEach(s => { s.position.y -= 0.45; });
+          }
+        }
+      }
+      if (GAME.story.netHp <= 0 && f.z < -DECK_HALF_Z - 0.35) {
+        triggerFinalEscapeEnding();
+        return;
+      }
+    }
+  }
+
+  // Z Bounds
+  if (GAME.story.inFinalAct && GAME.story.netHp <= 0) {
+    f.z = Math.min(DECK_HALF_Z - 0.6, f.z);
+  } else {
+    f.z = THREE.MathUtils.clamp(f.z, -DECK_HALF_Z + 0.75, DECK_HALF_Z - 0.65);
+  }
+
+  // X Bounds & RELEASE (出荷完了 instant KO!)
+  const canRelease = !GAME.story.inFinalAct && (f.hp / f.maxHp) < RELEASE_THRESHOLD && f.inflate <= 0.35;
+  if (!canRelease) {
+    if (f.x > DECK_HALF_X - 0.45) { f.x = DECK_HALF_X - 0.45; f.vx = -Math.abs(f.vx) * 0.35; }
+    if (f.x < -DECK_HALF_X + 0.45) { f.x = -DECK_HALF_X + 0.45; f.vx = Math.abs(f.vx) * 0.35; }
+  } else if (Math.abs(f.x) > RELEASE_X && !GAME.battleOver) {
+    f.state = "release";
+    AUDIO.splash();
+    burstSplash(f.x, 0.4, f.z, 0xd8effa, 24, 7.5);
+    RECORDS.releases++;
+    safeSave("goku_fishking_records_v1", RECORDS);
+    finishMatch(opp, f, "出荷完了（リリース）");
+  }
+
+  // Sync 3D visual transforms (grounded!)
+  const bg = f.built.bodyGroup;
+  const targetYaw = f.facingX >= 0 ? 0 : Math.PI;
+  f.yaw = THREE.MathUtils.lerp(f.yaw, targetYaw, dt * 14);
+  f.built.root.position.set(f.x, f.y + (GAME.stage.id === "board" ? 0.18 : 0), f.z);
+  f.built.root.rotation.y = f.yaw;
+
+  // Inflation visual scale (Harisenbon) & Swallow belly (Ankou)
+  const baseS = f.spec.size * 0.95;
+  let sx = baseS, sy = baseS, sz = baseS;
+  if (f.spec.id === "harisenbon" && f.inflate > 0.01) {
+    sx *= 1 + f.inflate * 0.85;
+    sy *= 1 + f.inflate * 0.85;
+    sz *= 1 + f.inflate * 0.92;
+    f.built.parts.spines.forEach(sp => {
+      sp.mesh.scale.set(0.95 + f.inflate * 0.4, 0.55 + f.inflate * 1.45, 0.95 + f.inflate * 0.4);
+      sp.mesh.position.copy(sp.dir).multiplyScalar(0.51 + f.inflate * 0.12);
+    });
+  }
+  if (f.spec.id === "ankou" && f.built.parts.belly) {
+    const swell = f.swallowTarget ? 1.48 : 1.0;
+    f.built.parts.belly.scale.lerp(new THREE.Vector3(1.12 * swell, 0.88 * swell, 1.02 * swell), dt * 6);
+  }
+  f.built.root.scale.set(sx, sy, sz);
+
+  // Deadpan physical body poses
+  const t = GAME.elapsed;
+  bg.rotation.set(0, 0, 0);
+  if (f.state === "stuck") {
+    bg.rotation.z = -1.15; // Kajiki bill slammed straight into wood!
+    if (f.built.parts.tail) f.built.parts.tail.rotation.y = Math.sin(t * 28) * 0.65;
+  } else if (f.state === "down") {
+    bg.rotation.x = Math.PI * 0.48 * Math.sign(Math.sin(f.flopPhase) || 1);
+    bg.rotation.z = Math.sin(f.flopPhase * 0.8) * 0.45;
+  } else if (f.state === "stun" || f.state === "sunbathe") {
+    bg.rotation.x = Math.PI * 0.5; // Manbo belly up!
+    bg.rotation.z = Math.sin(t * 2) * 0.08;
+  } else if (f.state === "dash" && f.attackKind === "ult_hari") {
+    bg.rotation.z = t * 18;
+  } else if (f.state === "attack") {
+    bg.rotation.z = f.attackKind === "light" ? -0.18 + Math.sin(t * 30) * 0.25 : -0.32;
+    bg.rotation.y = Math.sin(t * 32) * 0.35;
+  } else {
+    const spd = Math.hypot(f.vx, f.vz);
+    bg.rotation.y = Math.sin(t * (5 + spd * 1.4)) * (0.06 + spd * 0.015);
+    bg.rotation.z = Math.sin(t * 3.2) * 0.03 + (f.state === "guard" ? 0.14 : 0);
+  }
+
+  // Tail flap
+  if (f.built.parts.tail && f.state !== "stuck") {
+    const spd = Math.hypot(f.vx, f.vz);
+    f.built.parts.tail.rotation.y = Math.sin(t * (7 + spd * 2.2)) * (f.state === "down" ? 0.72 : 0.28);
+  }
+  // Eel articulated sine wave
+  if (f.built.parts.segments.length) {
+    f.built.parts.segments.forEach((seg, i) => {
+      if (i > 0) seg.rotation.y = Math.sin(t * 8 - i * 0.8) * (0.14 + Math.hypot(f.vx, f.vz) * 0.02);
+    });
+  }
+
+  // Ground shadow tracking
+  const shS = Math.max(0.45, 1.0 - f.y * 0.14);
+  f.built.shadow.position.set(f.x, GAME.stage.id === "board" ? 0.195 : 0.025, f.z);
+  f.built.shadow.scale.set(f.spec.size * shS, f.spec.size * 0.8 * shS, 1);
+}
+
+/* =====================================================================
+   11. CPU AI (見習い / 板前 / 親方)
+   ===================================================================== */
+function getCpuInput(f, dt) {
+  const opp = GAME.fighters.find(o => o !== f);
+  const inp = { dx: 0, dz: 0, light: false, heavy: false, sp1: false, sp2: false, ult: false, guard: false, jump: false, throwBtn: false };
+  if (!opp) return inp;
+
+  const level = GAME.story.active ? Math.min(2, Math.floor((GAME.story.actIndex + 1) / 2)) : Number(SETTINGS.cpu);
+  const dx = opp.x - f.x;
+  const dz = opp.z - f.z;
+  const dist = Math.hypot(dx, dz);
+
+  // Move toward/around opponent
+  if (dist > 2.2) {
+    inp.dx = Math.sign(dx);
+    inp.dz = Math.abs(dz) > 0.6 ? Math.sign(dz) * 0.8 : 0;
+  } else if (dist < 1.2) {
+    inp.dx = -Math.sign(dx) * 0.4;
+  }
+
+  // Guard reactively
+  if (opp.state === "attack" && dist < 3.0 && Math.random() < [0.12, 0.35, 0.62][level] * dt * 10) {
+    inp.guard = true;
+    return inp;
+  }
+
+  f.aiCooldown -= dt;
+  if (f.aiCooldown <= 0) {
+    f.aiCooldown = [1.05, 0.68, 0.38][level] + Math.random() * 0.35;
+    if (f.sp >= 100 && Math.random() < 0.72) {
+      inp.ult = true;
+    } else if (dist < 2.3) {
+      const r = Math.random();
+      if (r < 0.45) inp.light = true;
+      else if (r < 0.72) inp.heavy = true;
+      else if (r < 0.88) inp.sp2 = true;
+      else inp.throwBtn = true;
+    } else if (dist < 6.5) {
+      const r = Math.random();
+      if (r < 0.42) inp.sp1 = true;
+      else if (r < 0.65 && (f.spec.id === "teppou" || f.spec.id === "harisenbon" || f.spec.id === "manbo")) inp.sp2 = true;
+      else if (r < 0.8 && f.spec.id === "kajiki") inp.heavy = true;
+    }
+  }
+  return inp;
+}
+
+/* =====================================================================
+   12. FISHING MINIGAME (60s 3D Sea -> Survival Team)
+   ===================================================================== */
+function startFishingMode() {
+  AUDIO.resume();
+  GAME.mode = "fishing";
+  GAME.fishing.active = true;
+  GAME.fishing.inSurvivalBattle = false;
+  GAME.fishing.timeLeft = 60;
+  GAME.fishing.casted = false;
+  GAME.fishing.biteTimer = 0;
+  GAME.fishing.bitingFish = null;
+  GAME.fishing.reelProgress = 0;
+  GAME.fishing.team = [];
+  GAME.fishing.teamIndex = 0;
+
+  clearDynamicObjects();
+  funamoriGroup.visible = false;
+  endingGroup.visible = false;
+  deckGroup.visible = false;
+  fishingGroup.visible = true;
+  oceanMat.transparent = true; oceanMat.opacity = 0.56; oceanMat.needsUpdate = true;
+  while (fishingGroup.children.length) fishingGroup.remove(fishingGroup.children[0]);
+  const seabed = new THREE.Mesh(new THREE.PlaneGeometry(40, 28), new THREE.MeshBasicMaterial({ color: 0x0b2a36 }));
+  seabed.rotation.x = -Math.PI / 2; seabed.position.y = -2.8; fishingGroup.add(seabed);
+
+  applyStageVisuals(STAGES[0]);
+  // Bobber (red-white float)
+  const bob = new THREE.Group();
+  const topH = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), new THREE.MeshStandardMaterial({ color: 0xc2352c }));
+  topH.position.y = 0.1; bob.add(topH);
+  const botH = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), new THREE.MeshStandardMaterial({ color: 0xf4f2eb }));
+  botH.position.y = -0.1; bob.add(botH);
+  bob.position.set(0, -1.4, 1.5);
+  fishingGroup.add(bob);
+  GAME.fishing.bobber = bob;
+  GAME.fishing.bobberPos.set(0, -1.4, 1.5);
+
+  // Swimming silhouettes under water
+  GAME.fishing.fishPool = [];
+  for (let i = 0; i < 8; i++) {
+    const spec = FISH_SPECS[Math.floor(Math.random() * FISH_SPECS.length)];
+    const cm = Math.round(spec.baseLengthCm * (0.72 + Math.random() * 0.78));
+    const shadow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.45, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0x06131c, transparent: true, opacity: 0.72 })
+    );
+    const sc = THREE.MathUtils.clamp(cm / 140, 0.55, 1.75);
+    shadow.scale.set(1.7 * sc, 0.25, 0.58 * sc);
+    shadow.position.set((Math.random() - 0.5) * 14, -1.95, (Math.random() - 0.5) * 8);
+    fishingGroup.add(shadow);
+    GAME.fishing.fishPool.push({
+      spec, cm, mesh: shadow,
+      vx: (Math.random() < 0.5 ? -1 : 1) * (1.6 + Math.random() * 1.8),
+      vz: (Math.random() - 0.5) * 0.6
+    });
+  }
+
+  camera.position.set(0, 11.2, 8.8);
+  camera.lookAt(0, -1.5, 0);
+  updateFishingUI();
+  setScreen("fishing");
+}
+
+function updateFishing(dt) {
+  const fi = GAME.fishing;
+  fi.timeLeft = Math.max(0, fi.timeLeft - dt);
+
+  // Move bobber before cast
+  if (!fi.casted) {
+    let dx = 0, dz = 0;
+    if (keys["KeyA"] || keys["ArrowLeft"]) dx -= 1;
+    if (keys["KeyD"] || keys["ArrowRight"]) dx += 1;
+    if (keys["KeyW"] || keys["ArrowUp"]) dz -= 1;
+    if (keys["KeyS"] || keys["ArrowDown"]) dz += 1;
+    fi.bobberPos.x = THREE.MathUtils.clamp(fi.bobberPos.x + dx * 7.5 * dt, -7, 7);
+    fi.bobberPos.z = THREE.MathUtils.clamp(fi.bobberPos.z + dz * 7.5 * dt, -4, 4.5);
+    if (justPressed["Space"] || justPressed["KeyF"] || justPressed["Enter"]) {
+      fi.casted = true;
+      fi.biteTimer = 1.2 + Math.random() * 1.8;
+      AUDIO.splash();
+    }
+  } else if (fi.bitingFish) {
+    fi.bobberPos.y = -1.9 + Math.sin(GAME.elapsed * 30) * 0.16;
+    if (justPressed["Space"] || justPressed["KeyF"] || justPressed["Enter"]) {
+      fi.reelProgress += 0.36;
+      AUDIO.slap(false);
+      if (fi.reelProgress >= 1.0) {
+        const caught = fi.bitingFish;
+        const mult = 0.85 + Math.min(0.65, caught.cm / (caught.spec.baseLengthCm * 1.9));
+        fi.team.push({ id: caught.spec.id, cm: caught.cm, hpMult: mult, atkMult: mult });
+        if (caught.cm > RECORDS.maxCatchCm) { RECORDS.maxCatchCm = caught.cm; safeSave("goku_fishking_records_v1", RECORDS); }
+        AUDIO.chime();
+        fi.casted = false; fi.bitingFish = null; fi.reelProgress = 0; fi.bobberPos.y = -1.4;
+        if (fi.team.length >= 3) fi.timeLeft = 0;
+      }
+    }
+  } else {
+    fi.biteTimer -= dt;
+    if (fi.biteTimer <= 0) {
+      // Pick closest fish
+      let best = fi.fishPool[0], bestD = 999;
+      fi.fishPool.forEach(p => {
+        const d = Math.hypot(p.mesh.position.x - fi.bobberPos.x, p.mesh.position.z - fi.bobberPos.z);
+        if (d < bestD) { bestD = d; best = p; }
+      });
+      fi.bitingFish = best;
+      fi.reelProgress = 0;
+      AUDIO.bite();
+    }
+  }
+
+  fi.bobber.position.copy(fi.bobberPos);
+
+  fi.fishPool.forEach(p => {
+    p.mesh.position.x += p.vx * dt;
+    p.mesh.position.z += p.vz * dt;
+    if (p.mesh.position.x > 8.5 || p.mesh.position.x < -8.5) p.vx *= -1;
+    if (p.mesh.position.z > 5.0 || p.mesh.position.z < -4.5) p.vz *= -1;
+    p.mesh.rotation.y = p.vx >= 0 ? 0 : Math.PI;
+  });
+
+  updateFishingUI();
+
+  if (fi.timeLeft <= 0) {
+    fishingGroup.visible = false; oceanMat.transparent = false; oceanMat.opacity = 1.0; oceanMat.needsUpdate = true;
+    deckGroup.visible = true;
+    fi.active = false;
+    if (fi.team.length === 0) {
+      const sp = FISH_SPECS[Math.floor(Math.random() * FISH_SPECS.length)];
+      fi.team.push({ id: sp.id, cm: sp.baseLengthCm, hpMult: 1, atkMult: 1 });
+    }
+    fi.enemyTeam = [];
+    for (let i = 0; i < 3; i++) {
+      const sp = FISH_SPECS[Math.floor(Math.random() * FISH_SPECS.length)];
+      fi.enemyTeam.push({ id: sp.id, cm: sp.baseLengthCm, hpMult: 0.92, atkMult: 0.92 });
+    }
+    fi.teamIndex = 0; fi.enemyIndex = 0; fi.inSurvivalBattle = true;
+    startFishingSurvivalRound();
+  }
+}
+
+function startFishingSurvivalRound() {
+  const me = GAME.fishing.team[GAME.fishing.teamIndex];
+  const en = GAME.fishing.enemyTeam[GAME.fishing.enemyIndex];
+  launchBattle(me.id, en.id, STAGES[Math.floor(Math.random() * STAGES.length)], true, { hp: me.hpMult, atk: me.atkMult }, { hp: en.hpMult, atk: en.atkMult });
+  showBanner(`勝ち抜き第${GAME.fishing.teamIndex + GAME.fishing.enemyIndex + 1}戦`, `${FISH_MAP[me.id].short}(${me.cm}cm) 対 ${FISH_MAP[en.id].short}`, 1.7);
+}
+
+function updateFishingUI() {
+  const fi = GAME.fishing;
+  document.getElementById("fish-timer").textContent = fi.timeLeft.toFixed(1) + " 秒";
+  const list = document.getElementById("fish-caught-list");
+  list.innerHTML = fi.team.length === 0 ? "まだ釣れていません" : fi.team.map((c, i) => `${i + 1}. ${FISH_MAP[c.id].name}（${c.cm}cm）`).join("<br>");
+  const pr = document.getElementById("fish-prompt");
+  if (fi.bitingFish) pr.textContent = "かかった！ Space / F / Enter を連打して引き上げろ！";
+  else if (fi.casted) pr.textContent = "ウキを見守っている……";
+  else pr.textContent = "WASD / 矢印でウキを狙い、Space / F / Enter で投げる";
+}
+
+/* =====================================================================
+   13. BATTLE LAUNCH / FINISH / FUNAMORI / FINAL BETRAYAL ACT
+   ===================================================================== */
+function launchBattle(p1Id, p2Id, stageObj, p2Cpu, p1Bonus = { hp: 1, atk: 1 }, p2Bonus = { hp: 1, atk: 1 }) {
+  clearDynamicObjects();
+  funamoriGroup.visible = false;
+  endingGroup.visible = false;
+  fishingGroup.visible = false; oceanMat.transparent = false; oceanMat.opacity = 1.0; oceanMat.needsUpdate = true;
+  deckGroup.visible = true;
+  AUDIO.setSilence(false);
+
+  GAME.stage = stageObj;
+  applyStageVisuals(stageObj);
+  GAME.battleOver = false;
+  GAME.timer = 99;
+  GAME.deckRoll = 0; GAME.deckPitch = 0;
+  GAME.waveTimer = stageObj.waveFreq;
+  GAME.waveActive = 0;
+  GAME.boardKnifeTimer = 4.2;
+  Object.keys(justPressed).forEach(k => delete justPressed[k]);
+  GAME.matchStartTs = performance.now();
+  GAME.story.inFinalAct = false;
+
+  const p1 = createFighter(FISH_MAP[p1Id], 1, -4.0, 0.3, false, p1Bonus);
+  const p2 = createFighter(FISH_MAP[p2Id], 2, 4.0, -0.3, p2Cpu, p2Bonus);
+  GAME.fighters = [p1, p2];
+
+  // Start with a natural wet puddle near center so rules shine immediately
+  spawnPuddle((Math.random() - 0.5) * 3.0, (Math.random() - 0.5) * 1.6, 1.55);
+
+  document.getElementById("hud-stage").textContent = stageObj.name;
+  document.getElementById("hud-p1-name").textContent = p1.spec.name;
+  document.getElementById("hud-p2-name").textContent = p2.spec.name;
+  document.getElementById("hud-hint-p2").style.display = p2Cpu ? "none" : "block";
+
+  camera.position.set(0, 7.6, 15.8);
+  camera.lookAt(0, 0.9, -0.4);
+  setScreen("hud");
+  AUDIO.taiko();
+  showBanner("開 戦", stageObj.name, 1.3);
+  if (GAME.story.active) {
+    showDialogue(p2.spec.name, p2.spec.lineIntro, 2.8);
+  }
+}
+
+function finishMatch(winner, loser, reason) {
+  if (GAME.battleOver) return;
+  GAME.battleOver = true;
+  GAME.hitstop = 0.16;
+  AUDIO.taiko();
+  RECORDS.totalMatches++;
+  if (loser.slot === 1) RECORDS.sashimiSelf++;
+  else RECORDS.sashimiEnemy++;
+  safeSave("goku_fishking_records_v1", RECORDS);
+
+  showBanner(reason, `${loser.spec.name} 敗北`, 1.4);
+
+  setTimeout(() => {
+    showFunamoriResult(winner, loser, reason);
+  }, 1250);
+}
+
+function showFunamoriResult(winner, loser, reason) {
+  // Build 3D Funamori Platter showcasing defeated fish's actual head & tail
+  deckGroup.visible = false;
+  funamoriGroup.visible = true;
+  while (funamoriGroup.children.length) funamoriGroup.remove(funamoriGroup.children[0]);
+  const built = MESH_GEN.buildFunamori(loser.spec.id);
+  funamoriGroup.add(built.grp);
+  funamoriChopsticks = built.chopsticks;
+  applyStageVisuals(STAGES[4]);
+  camera.position.set(0, 4.4, 7.2);
+  camera.lookAt(0, 0.7, 0);
+
+  document.getElementById("res-kicker").textContent = reason;
+  document.getElementById("res-head").textContent = `${winner.spec.name} の勝ち`;
+  document.getElementById("res-dish").textContent = `本日の品書き：${GAME.stage.dish}（時価 ¥${loser.price.toLocaleString()}/kg）`;
+  document.getElementById("res-quote").textContent = `「${loser.spec.lineLose}」`;
+
+  const btns = document.getElementById("res-btns");
+  btns.innerHTML = "";
+  if (GAME.story.active) {
+    if (winner.slot === 1) {
+      GAME.story.defeated.push(loser.spec.id);
+      const nextBtn = document.createElement("button");
+      nextBtn.className = "primary-btn";
+      nextBtn.textContent = GAME.story.actIndex >= 4 ? "最後の約束へ" : "おしながきへ";
+      nextBtn.onclick = () => {
+        GAME.story.actIndex++;
+        if (GAME.story.actIndex >= 5) startFinalBetrayalAct();
+        else openOshinagaki();
+      };
+      btns.appendChild(nextBtn);
+    } else {
+      const retryBtn = document.createElement("button");
+      retryBtn.className = "primary-btn";
+      retryBtn.textContent = "夢だったことにする";
+      retryBtn.onclick = () => {
+        GAME.story.retries++;
+        openOshinagaki();
+      };
+      btns.appendChild(retryBtn);
+    }
+  } else if (GAME.fishing.inSurvivalBattle) {
+    if (winner.slot === 1) GAME.fishing.enemyIndex++;
+    else GAME.fishing.teamIndex++;
+    const hasMore = GAME.fishing.teamIndex < GAME.fishing.team.length && GAME.fishing.enemyIndex < GAME.fishing.enemyTeam.length;
+    const b = document.createElement("button");
+    b.className = "primary-btn";
+    b.textContent = hasMore ? "次の勝ち抜き戦へ" : (GAME.fishing.teamIndex >= GAME.fishing.team.length ? "全滅・タイトルへ" : "全勝制覇・タイトルへ");
+    b.onclick = () => {
+      if (hasMore) startFishingSurvivalRound();
+      else { GAME.fishing.inSurvivalBattle = false; returnToTitle(); }
+    };
+    btns.appendChild(b);
+  } else {
+    const again = document.createElement("button");
+    again.className = "primary-btn";
+    again.textContent = "もう一戦";
+    again.onclick = () => launchBattle(FISH_SPECS[GAME.p1Choice].id, FISH_SPECS[GAME.p2Choice].id, STAGES[GAME.selectStageIdx], GAME.mode === "1p");
+    const back = document.createElement("button");
+    back.className = "ghost-btn";
+    back.textContent = "タイトルへ";
+    back.onclick = returnToTitle;
+    btns.appendChild(back);
+    btns.appendChild(again);
+  }
+
+  setScreen("result");
+}
+
+/* ---- STORY FLOW ---- */
+function startStory(heroId) {
+  GAME.mode = "story";
+  GAME.story.active = true;
+  GAME.story.heroId = heroId;
+  GAME.story.opponents = FISH_SPECS.filter(f => f.id !== heroId).slice(0, 5).map(f => f.id);
+  GAME.story.actIndex = 0;
+  GAME.story.retries = 0;
+  GAME.story.startTime = performance.now();
+  GAME.story.defeated = [];
+  GAME.story.inFinalAct = false;
+  openOshinagaki();
+}
+
+function openOshinagaki() {
+  deckGroup.visible = true;
+  funamoriGroup.visible = false;
+  const st = GAME.story;
+  document.getElementById("oshi-sub").textContent = `主人公：${FISH_MAP[st.heroId].name} ／ 第${st.actIndex + 1}幕`;
+  document.getElementById("oshi-quote").textContent =
+    st.actIndex === 0
+      ? "料理長「負けたやつから、食おう。」　弟子「残った一匹は。」　料理長「逃がしてやる。」"
+      : "おしながきに、また一つ朱印が増えた。";
+  const list = document.getElementById("oshi-list");
+  list.innerHTML = st.opponents.map((opId, idx) => {
+    const done = idx < st.actIndex;
+    const cur = idx === st.actIndex;
+    return `<div class="oshinagaki-row ${done ? "done" : ""} ${cur ? "current" : ""}">
+      <span style="color:var(--hinoki);font-size:12px;">第${idx + 1}幕</span>
+      <span>${FISH_MAP[opId].name} <span style="color:var(--shironeri-dim);font-size:12px;">（${STAGES[idx].name}）</span></span>
+      <span style="font-size:12px;color:var(--kohaku);">${STAGES[idx].dish}</span>
+      <span>${done ? '<span class="seal-done">済</span>' : (cur ? '▶' : '')}</span>
+    </div>`;
+  }).join("");
+  setScreen("oshinagaki");
+}
+
+function startFinalBetrayalAct() {
+  clearDynamicObjects();
+  deckGroup.visible = true;
+  funamoriGroup.visible = false;
+  applyStageVisuals(STAGES[3]); // Dramatic twilight/night glow
+  GAME.story.inFinalAct = true;
+  GAME.story.finalPhase = "talk";
+  GAME.story.finalTalkStep = 0;
+  GAME.story.finalKnivesDodged = 0;
+  GAME.story.finalKnifeTimer = 1.0;
+  GAME.story.netHp = 2;
+  GAME.battleOver = false;
+
+  const hero = createFighter(FISH_MAP[GAME.story.heroId], 1, 0, 0.8, false);
+  hero.price = Math.max(RECORDS.maxPrice, 186000);
+  GAME.fighters = [hero];
+
+  document.getElementById("hud-stage").textContent = "最終幕「約束」";
+  document.getElementById("hud-p1-name").textContent = hero.spec.name;
+  document.getElementById("hud-p2-name").textContent = "料理長・弟子";
+  document.getElementById("hud-p2-price").textContent = "";
+  document.getElementById("hud-hint-p2").style.display = "none";
+  camera.position.set(0, 7.6, 15.8);
+  camera.lookAt(0, 0.9, -0.4);
+  setScreen("hud");
+  showDialogue("弟子", "逃がす約束ですよね。", 3.2);
+}
+
+function triggerTamoReturn(hero) {
+  AUDIO.splash();
+  tamoGroup.visible = true;
+  tamoGroup.position.set(hero.x, 0.6, hero.z);
+  GAME.story.tamoTimer = 0.7;
+  hero.x = 0; hero.z = 0.8; hero.vx = 0; hero.vz = 0; hero.y = 0.8;
+  showDialogue("弟子", "はい、おかえり。", 2.0);
+}
+
+function updateFinalAct(dt) {
+  const st = GAME.story;
+  const hero = GAME.fighters[0];
+  if (!hero) return;
+
+  if (st.tamoTimer > 0) {
+    st.tamoTimer -= dt;
+    if (st.tamoTimer <= 0) tamoGroup.visible = false;
+  }
+
+  if (st.finalPhase === "talk") {
+    st.finalKnifeTimer -= dt;
+    if (st.finalKnifeTimer <= 0) {
+      st.finalTalkStep++;
+      if (st.finalTalkStep === 1) {
+        showDialogue("料理長", `時価 ¥${hero.price.toLocaleString()}/kg の極上品、逃がすわけがないだろう。`, 3.4);
+        st.finalKnifeTimer = 3.2;
+      } else if (st.finalTalkStep === 2) {
+        showDialogue("料理長", "魚と、約束はしない。　いただきます。", 2.8);
+        st.finalKnifeTimer = 2.6;
+      } else if (st.finalTalkStep === 3) {
+        showDialogue(hero.spec.name, "……いやだ。", 2.4);
+        st.finalKnifeTimer = 2.1;
+      } else {
+        st.finalPhase = "dodge";
+        st.finalKnifeTimer = 0.6;
+      }
+    }
+    return;
+  }
+
+  if (st.finalPhase === "dodge") {
+    st.finalKnifeTimer -= dt;
+    if (st.finalKnifeTimer <= 0) {
+      if (st.finalKnivesDodged < 6) {
+        spawnFallingKnife(hero.x + (Math.random() - 0.5) * 1.2, hero.z + (Math.random() - 0.5) * 1.0, false);
+        st.finalKnivesDodged++;
+        st.finalKnifeTimer = 1.45;
+      } else {
+        // 7th colossal knife jams into deck center!
+        st.finalStuckKnife = spawnFallingKnife(0, 0, true);
+        st.finalPhase = "stuck";
+        AUDIO.setSilence(true);
+        // Move silhouettes forward to tug helplessly
+        oyakata.position.set(-0.9, 0, -1.2);
+        deshi.position.set(0.9, 0, -1.2);
+      }
+    }
+  } else if (st.finalPhase === "stuck") {
+    // Subtle silent camera pull hinting at the stern net (NO tutorial text!)
+    camera.position.lerp(new THREE.Vector3(0, 8.8, 17.5), dt * 0.9);
+    camera.lookAt(0, 0.9, -2.5);
+    oyakata.position.z = -1.2 + Math.sin(GAME.elapsed * 10) * 0.08;
+    deshi.position.z = -1.2 + Math.cos(GAME.elapsed * 10) * 0.08;
+    netRopeMat.emissive.setHex(0x524022);
+    netRopeMat.emissiveIntensity = 0.25 + Math.sin(GAME.elapsed * 3.5) * 0.22;
+  }
+}
+
+function triggerFinalEscapeEnding() {
+  GAME.story.inFinalAct = false;
+  GAME.story.finalPhase = "escaped";
+  const sec = Math.round((performance.now() - GAME.story.startTime) / 1000);
+  if (RECORDS.bestClearSec === null || sec < RECORDS.bestClearSec) RECORDS.bestClearSec = sec;
+  if (!RECORDS.clearedFish.includes(GAME.story.heroId)) RECORDS.clearedFish.push(GAME.story.heroId);
+  safeSave("goku_fishking_records_v1", RECORDS);
+
+  clearDynamicObjects();
+  deckGroup.visible = false;
+  endingGroup.visible = true;
+  while (endingGroup.children.length) endingGroup.remove(endingGroup.children[0]);
+  scene.background.setHex(0x0b2233);
+  scene.fog.color.setHex(0x0b2233);
+  AUDIO.splash();
+  AUDIO.setSilence(false);
+
+  const heroSpec = FISH_MAP[GAME.story.heroId];
+  const heroMesh = MESH_GEN.buildFish(heroSpec.id);
+  // Manbo floats belly up from landing shock!
+  if (heroSpec.id === "manbo") heroMesh.bodyGroup.rotation.x = Math.PI * 0.5;
+  endingGroup.add(heroMesh.root);
+  camera.position.set(0, 1.8, 6.2);
+  camera.lookAt(0, 0.4, 0);
+
+  showDialogue(heroSpec.name, heroSpec.lineEnd, 5.2);
+  setTimeout(() => {
+    endingGroup.visible = false;
+    document.getElementById("epi-line").innerHTML =
+      `翌朝、料理長はカップ麺（シーフード味）を食べた。<br>おなじ極上品を捌く夢を、${GAME.story.retries}回見たという。`;
+    document.getElementById("epi-meta").textContent =
+      `クリア魚：${heroSpec.name} ／ 所要時間：${sec}秒`;
+    setScreen("epilogue");
+  }, 4600);
+}
+
+/* =====================================================================
+   14. UPDATE LOOP & THREE.JS RENDER
+   ===================================================================== */
+let lastTs = performance.now();
+
+function updateKnives(dt) {
+  for (let i = GAME.knives.length - 1; i >= 0; i--) {
+    const k = GAME.knives[i];
+    if (k.state === "warn") {
+      k.delay -= dt;
+      k.tele.material.opacity = 0.4 + Math.sin(GAME.elapsed * 22) * 0.3;
+      if (k.delay <= 0) {
+        k.state = "fall";
+        AUDIO.knifeSwoosh();
+      }
+    } else if (k.state === "fall") {
+      k.y -= 44 * dt;
+      if (k.y <= 0) {
+        k.y = 0;
+        k.state = "stuck";
+        k.tele.visible = false;
+        AUDIO.knifeThunk();
+        GAME.shake = Math.max(GAME.shake, (k.isGiantStuck ? 0.65 : 0.38) * SETTINGS.shake);
+        GAME.fighters.forEach(f => {
+          if (Math.hypot(f.x - k.x, f.z - k.z) < (k.isGiantStuck ? 1.85 : 1.25)) {
+            applyDamage(null, f, 125, Math.sign(f.x - k.x || 1) * 7.5, 5.2, 0, { unblockable: true, knockdown: true });
+          }
+        });
+      }
+      k.mesh.position.y = k.y;
+    } else {
+      k.stayTimer -= dt;
+      if (k.stayTimer <= 0) {
+        dynamicGroup.remove(k.mesh);
+        dynamicGroup.remove(k.tele);
+        GAME.knives.splice(i, 1);
+      }
+    }
+  }
+}
+
+function updateProjectilesAndEggs(dt) {
+  for (let i = GAME.projectiles.length - 1; i >= 0; i--) {
+    const p = GAME.projectiles[i];
+    p.life -= dt;
+    p.x += p.vx * dt;
+    p.z += p.vz * dt;
+    p.mesh.position.set(p.x, p.y, p.z);
+
+    if (p.kind === "water") {
+      GAME.puddles.forEach(pd => {
+        if (Math.hypot(p.x - pd.x, p.z - pd.z) < pd.r && pd.electricTimer > 0) p.kind = "electric";
+      });
+    }
+
+    const owner = GAME.fighters.find(f => f.slot === p.ownerSlot);
+    GAME.fighters.forEach(f => {
+      if (f.slot === p.ownerSlot || p.hitIds.has(f.slot)) return;
+      const dist = p.kind === "beam"
+        ? (Math.abs(f.z - p.z) < 1.25 && Math.sign(f.x - owner.x) === Math.sign(owner.facingX) ? 0.5 : 99)
+        : Math.hypot(f.x - p.x, f.z - p.z);
+      if (dist < p.radius + 0.65) {
+        p.hitIds.add(f.slot);
+        applyDamage(owner, f, p.dmg, Math.sign(p.vx || (owner ? owner.facingX : 1)) * 7.5, p.kind === "water" ? 3.5 : 2.8, 0, {
+          projectile: true,
+          poison: p.kind === "poison",
+          shock: p.kind === "electric" || p.kind === "beam",
+          antiAir: p.kind === "water",
+          blind: p.kind === "flash"
+        });
+        if (p.kind === "water") spawnPuddle(f.x, f.z, 1.45);
+        if (p.kind === "electric" && isPointInPuddle(f.x, f.z)) triggerElectrocute(owner);
+        if (p.kind !== "beam") p.life = 0;
+      }
+    });
+
+    if (p.life <= 0 || Math.abs(p.x) > DECK_HALF_X + 4) {
+      if (p.kind === "water") spawnPuddle(p.x, p.z, 1.35);
+      dynamicGroup.remove(p.mesh);
+      GAME.projectiles.splice(i, 1);
+    }
+  }
+
+  for (let i = GAME.eggs.length - 1; i >= 0; i--) {
+    const e = GAME.eggs[i];
+    e.life -= dt;
+    e.vy -= 14 * dt;
+    e.x += e.vx * dt; e.y += e.vy * dt; e.z += e.vz * dt;
+    if (e.y < 0.16) { e.y = 0.16; e.vy *= -0.45; e.vx *= 0.92; }
+    e.mesh.position.set(e.x, e.y, e.z);
+    if (!e.hitDone && Math.random() < 0.14) {
+      const opp = GAME.fighters.find(f => f.slot !== e.ownerId);
+      if (opp && Math.hypot(opp.x - e.x, opp.z - e.z) < 0.95) {
+        e.hitDone = true;
+        applyDamage(GAME.fighters.find(f => f.slot === e.ownerId), opp, 11, Math.sign(e.vx) * 2.5, 1.2, 0, { projectile: true });
+        AUDIO.eggPop();
+      }
+    }
+    if (e.life <= 0) {
+      dynamicGroup.remove(e.mesh);
+      GAME.eggs.splice(i, 1);
+    }
+  }
+}
+
+function updateHUD() {
+  const f1 = GAME.fighters[0];
+  const f2 = GAME.fighters[1];
+  if (f1) {
+    const pct = Math.max(0, (f1.hp / f1.maxHp) * 100);
+    const dryPct = Math.max(0, (1 - f1.freshMax / f1.maxHp) * 100);
+    const hpEl = document.getElementById("hud-p1-hp");
+    hpEl.style.width = pct + "%";
+    hpEl.classList.toggle("danger", pct < RELEASE_THRESHOLD * 100);
+    document.getElementById("hud-p1-dry").style.width = dryPct + "%";
+    const spEl = document.getElementById("hud-p1-sp");
+    spEl.style.width = f1.sp + "%";
+    spEl.classList.toggle("ready", f1.sp >= 100);
+    document.getElementById("hud-p1-price").textContent = `時価 ¥${f1.price.toLocaleString()}/kg`;
+    const chips = [];
+    if (pct < RELEASE_THRESHOLD * 100) chips.push('<span class="chip alert">出荷危険</span>');
+    if (f1.inflate > 0.4) chips.push('<span class="chip">膨張中</span>');
+    if (f1.poisonTimer > 0) chips.push('<span class="chip alert">毒</span>');
+    if (f1.shockTimer > 0) chips.push('<span class="chip wet">感電</span>');
+    if (isPointInPuddle(f1.x, f1.z)) chips.push('<span class="chip wet">回復</span>');
+    document.getElementById("hud-p1-chips").innerHTML = chips.join("");
+  }
+  if (f2) {
+    const pct = Math.max(0, (f2.hp / f2.maxHp) * 100);
+    const dryPct = Math.max(0, (1 - f2.freshMax / f2.maxHp) * 100);
+    const hpEl = document.getElementById("hud-p2-hp");
+    hpEl.style.width = pct + "%";
+    hpEl.classList.toggle("danger", pct < RELEASE_THRESHOLD * 100);
+    document.getElementById("hud-p2-dry").style.width = dryPct + "%";
+    const spEl = document.getElementById("hud-p2-sp");
+    spEl.style.width = f2.sp + "%";
+    spEl.classList.toggle("ready", f2.sp >= 100);
+    document.getElementById("hud-p2-price").textContent = `時価 ¥${f2.price.toLocaleString()}/kg`;
+    const chips = [];
+    if (pct < RELEASE_THRESHOLD * 100) chips.push('<span class="chip alert">出荷危険</span>');
+    if (f2.inflate > 0.4) chips.push('<span class="chip">膨張中</span>');
+    if (f2.poisonTimer > 0) chips.push('<span class="chip alert">毒</span>');
+    if (f2.shockTimer > 0) chips.push('<span class="chip wet">感電</span>');
+    document.getElementById("hud-p2-chips").innerHTML = chips.join("");
+  }
+  document.querySelector(".hud-fighter.p2").style.opacity = GAME.story.inFinalAct ? "0.18" : "1";
+  document.getElementById("hud-timer").textContent = GAME.story.inFinalAct ? "—" : String(Math.ceil(GAME.timer));
+  document.getElementById("hud-wave").textContent = GAME.waveActive > 0 ? "大波" : "凪";
+}
+
+function animate(ts) {
+  requestAnimationFrame(animate);
+  const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  GAME.elapsed += rawDt;
+
+  // Ocean vertex waves
+  const oPos = oceanGeom.attributes.position;
+  for (let i = 0; i < oPos.count; i++) {
+    const ox = oPos.getX(i), oz = oPos.getZ(i);
+    oPos.setY(i, Math.sin(ox * 0.16 + GAME.elapsed * 1.4) * 0.45 + Math.cos(oz * 0.18 + GAME.elapsed * 1.1) * 0.35);
+  }
+  oPos.needsUpdate = true;
+
+  // Storm rain motion
+  if (rainPoints.visible) {
+    const rp = rainGeom.attributes.position;
+    for (let i = 0; i < rainCount; i++) {
+      let y = rp.getY(i) - 24 * rawDt;
+      if (y < 0) y = 14;
+      rp.setY(i, y);
+    }
+    rp.needsUpdate = true;
+  }
+
+  // Banner & Dialogue timers
+  if (GAME.bannerTimer > 0) {
+    GAME.bannerTimer -= rawDt;
+    if (GAME.bannerTimer <= 0) {
+      document.getElementById("banner-main").classList.remove("show");
+      document.getElementById("banner-sub").classList.remove("show");
+    }
+  }
+  if (GAME.dialogueTimer > 0) {
+    GAME.dialogueTimer -= rawDt;
+    if (GAME.dialogueTimer <= 0) document.getElementById("hud-dialogue").classList.remove("show");
+  }
+
+  // Screen-specific animations
+  if (GAME.screen === "title") {
+    deckGroup.rotation.z = Math.sin(GAME.elapsed * 0.65) * 0.04;
+    deckGroup.rotation.x = Math.cos(GAME.elapsed * 0.5) * 0.025;
+    camera.position.set(Math.sin(GAME.elapsed * 0.22) * 3.5 + 3.2, 5.2, 13.4);
+    camera.lookAt(0, 1.0, 0);
+    GAME.fighters.forEach(f => {
+      f.built.root.position.set(f.x, f.y, f.z);
+      f.built.bodyGroup.rotation.y = Math.sin(GAME.elapsed * 3.5 + f.slot) * 0.14;
+      if (f.built.parts.tail) f.built.parts.tail.rotation.y = Math.sin(GAME.elapsed * 6.5 + f.slot) * 0.28;
+    });
+  } else if (GAME.screen === "select") {
+    GAME.fighters.forEach((f, idx) => {
+      f.built.root.position.set(idx === 0 ? -3.2 : 3.2, 0.35 + Math.sin(GAME.elapsed * 2.2 + idx) * 0.1, 0.4);
+      f.built.root.rotation.y = idx === 0 ? 0.45 : Math.PI - 0.45;
+      if (f.built.parts.tail) f.built.parts.tail.rotation.y = Math.sin(GAME.elapsed * 6) * 0.24;
+    });
+    camera.position.set(0, 4.6, 12.2);
+    camera.lookAt(0, 1.1, 0);
+  } else if (GAME.screen === "result" && funamoriGroup.visible) {
+    funamoriGroup.rotation.y = Math.sin(GAME.elapsed * 0.4) * 0.35;
+    if (funamoriChopsticks) {
+      funamoriChopsticks.position.y = 1.85 + Math.sin(GAME.elapsed * 1.9) * 0.28;
+    }
+  } else if (GAME.screen === "fishing") {
+    updateFishing(rawDt);
+  } else if (GAME.screen === "hud") {
+    let dt = rawDt * Number(SETTINGS.speed);
+    if (GAME.hitstop > 0) {
+      GAME.hitstop -= rawDt;
+      dt = 0;
+    } else if (GAME.slowMo > 0) {
+      GAME.slowMo -= rawDt;
+      dt *= 0.28;
+    }
+
+    if (dt > 0 && !GAME.battleOver) {
+      // Deck waves & tilt
+      if (!GAME.story.inFinalAct) {
+        GAME.waveTimer -= dt;
+        if (GAME.waveTimer <= 0) {
+          GAME.waveActive = 3.2;
+          GAME.waveDir = Math.random() < 0.5 ? -1 : 1;
+          GAME.waveTimer = GAME.stage.waveFreq + Math.random() * 4;
+          spawnPuddle((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 5, 1.55);
+          AUDIO.splash();
+        }
+        if (GAME.waveActive > 0) {
+          GAME.waveActive -= dt;
+          GAME.deckRoll = THREE.MathUtils.lerp(GAME.deckRoll, GAME.waveDir * GAME.stage.waveAmp, dt * 3.0);
+        } else {
+          GAME.deckRoll = THREE.MathUtils.lerp(GAME.deckRoll, Math.sin(GAME.elapsed * 0.9) * 0.035, dt * 2.5);
+        }
+      } else {
+        GAME.deckRoll = THREE.MathUtils.lerp(GAME.deckRoll, 0.02 * Math.sin(GAME.elapsed), dt * 2);
+      }
+      deckGroup.rotation.z = GAME.deckRoll;
+      deckGroup.rotation.x = Math.cos(GAME.elapsed * 0.7) * 0.02;
+
+      // Stage 5: Cutting board falling knives
+      if (GAME.stage.id === "board" && !GAME.story.inFinalAct) {
+        GAME.boardKnifeTimer -= dt;
+        if (GAME.boardKnifeTimer <= 0) {
+          const target = GAME.fighters[Math.floor(Math.random() * GAME.fighters.length)];
+          if (target) spawnFallingKnife(target.x, target.z, false);
+          GAME.boardKnifeTimer = 4.6 + Math.random() * 2.0;
+        }
+      }
+
+      if (GAME.story.inFinalAct) updateFinalAct(dt);
+
+      // Update fighters
+      GAME.fighters.forEach(f => {
+        const inp = f.isCpu ? getCpuInput(f, dt) : getPlayerInput(f.slot);
+        if (!GAME.story.inFinalAct || GAME.story.finalPhase !== "talk") {
+          performAction(f, inp);
+          updateFighterPhysics(f, inp, dt);
+        }
+      });
+
+      // Keep timer running
+      if (!GAME.story.inFinalAct) {
+        GAME.timer -= dt;
+        if (GAME.timer <= 0 && GAME.fighters.length === 2) {
+          const [a, b] = GAME.fighters;
+          finishMatch(a.hp >= b.hp ? a : b, a.hp >= b.hp ? b : a, "時間切れ");
+        }
+      }
+
+      updateKnives(dt);
+      updateProjectilesAndEggs(dt);
+
+      // Puddles expire & discharge electric shimmer
+      for (let i = GAME.puddles.length - 1; i >= 0; i--) {
+        const pd = GAME.puddles[i];
+        pd.life -= dt;
+        if (pd.electricTimer > 0) {
+          pd.electricTimer -= dt;
+          if (pd.electricTimer <= 0) pd.mesh.material.emissive.setHex(0x000000);
+        }
+        if (pd.life <= 0) { dynamicGroup.remove(pd.mesh); GAME.puddles.splice(i, 1); }
+      }
+
+      // Particles
+      for (let i = GAME.particles.length - 1; i >= 0; i--) {
+        const pt = GAME.particles[i];
+        pt.life -= dt;
+        pt.vy -= pt.gravity * dt;
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.z += pt.vz * dt;
+        pt.mesh.position.set(pt.x, pt.y, pt.z);
+        pt.mesh.material.opacity = Math.max(0, pt.life / pt.maxLife);
+        if (pt.life <= 0) { dynamicGroup.remove(pt.mesh); GAME.particles.splice(i, 1); }
+      }
+    }
+
+    // Subtle shake & dynamic framing
+    let sx = 0, sy = 0;
+    if (GAME.shake > 0.005) {
+      sx = (Math.random() - 0.5) * GAME.shake;
+      sy = (Math.random() - 0.5) * GAME.shake;
+      GAME.shake *= 0.86;
+    }
+    if (!GAME.story.inFinalAct || GAME.story.finalPhase !== "stuck") {
+      camera.position.x = THREE.MathUtils.lerp(camera.position.x, sx, 0.25);
+      camera.position.y = THREE.MathUtils.lerp(camera.position.y, 7.6 + sy, 0.25);
+    }
+    updateHUD();
+  } else if (endingGroup.visible) {
+    endingGroup.rotation.y = Math.sin(GAME.elapsed * 0.4) * 0.25;
+  }
+
+  // Clear edge-triggered keys
+  Object.keys(justPressed).forEach(k => delete justPressed[k]);
+  renderer.render(scene, camera);
+}
+
+/* =====================================================================
+   15. UI MENUS, SELECT, SETTINGS, RECORDS & SCREENSHOT
+   ===================================================================== */
+function setScreen(name) {
+  document.querySelectorAll(".overlay").forEach(el => el.classList.remove("active"));
+  const target = document.getElementById("screen-" + name);
+  if (target) target.classList.add("active");
+  GAME.screen = name;
+}
+
+function renderTitleMenu() {
+  const wrap = document.getElementById("title-menu");
+  wrap.innerHTML = GAME.titleItems.map((item, idx) =>
+    `<button class="menu-item ${item.hero ? "hero-item" : ""} ${idx === GAME.titleIndex ? "selected" : ""}" data-idx="${idx}">
+      <span>${item.label}</span>
+      <span class="menu-note">${item.note}</span>
+    </button>`
+  ).join("");
+  wrap.querySelectorAll(".menu-item").forEach(btn => {
+    btn.addEventListener("mouseenter", () => { GAME.titleIndex = Number(btn.dataset.idx); renderTitleMenu(); });
+    btn.addEventListener("click", () => { GAME.titleIndex = Number(btn.dataset.idx); activateTitleItem(); });
+  });
+}
+
+function activateTitleItem() {
+  AUDIO.resume();
+  const id = GAME.titleItems[GAME.titleIndex].id;
+  if (id === "story") { GAME.mode = "story"; openSelectScreen(); }
+  else if (id === "2p") { GAME.mode = "2p"; openSelectScreen(); }
+  else if (id === "1p") { GAME.mode = "1p"; openSelectScreen(); }
+  else if (id === "fishing") { startFishingMode(); }
+  else if (id === "records") { openRecords(); }
+  else if (id === "settings") { openSettings(); }
+}
+
+function returnToTitle() {
+  clearDynamicObjects();
+  funamoriGroup.visible = false;
+  endingGroup.visible = false;
+  fishingGroup.visible = false; oceanMat.transparent = false; oceanMat.opacity = 1.0; oceanMat.needsUpdate = true;
+  deckGroup.visible = true;
+  AUDIO.setSilence(false);
+  oyakata.position.set(-1.9, 0, -DECK_HALF_Z - 1.9);
+  deshi.position.set(2.1, 0, -DECK_HALF_Z - 1.9);
+  applyStageVisuals(STAGES[0]);
+  GAME.fighters = [
+    createFighter(FISH_MAP["maguro"], 1, -2.5, 0.5, false),
+    createFighter(FISH_MAP["manbo"], 2, 2.5, -0.5, true)
+  ];
+  GAME.story.active = false;
+  GAME.story.inFinalAct = false;
+  renderTitleMenu();
+  setScreen("title");
+}
+
+function openSelectScreen() {
+  clearDynamicObjects();
+  funamoriGroup.visible = false;
+  deckGroup.visible = true;
+  applyStageVisuals(STAGES[GAME.selectStageIdx]);
+  GAME.selectStep = 0;
+
+  document.getElementById("select-heading").textContent =
+    GAME.mode === "story" ? "主人公の魚を選ぶ" : (GAME.mode === "2p" ? "ふたりで対戦 ― 魚を選ぶ" : "ひとりで対戦 ― 魚を選ぶ");
+  document.getElementById("select-sub").textContent =
+    GAME.mode === "2p" ? "1P: A/D　2P: ←/→　Enter で開戦" : "A/D または ←/→ で選び、Enter で決定";
+
+  const cpuBtn = document.getElementById("btn-cpu-toggle");
+  cpuBtn.style.display = GAME.mode === "1p" ? "inline-block" : "none";
+  refreshSelectUI();
+  setScreen("select");
+}
+
+function refreshSelectUI() {
+  const f1 = FISH_SPECS[GAME.p1Choice];
+  const f2 = FISH_SPECS[GAME.p2Choice];
+  clearDynamicObjects();
+  GAME.fighters = [
+    createFighter(f1, 1, -3.2, 0.4, false),
+    createFighter(f2, 2, 3.2, -0.4, true)
+  ];
+
+  document.getElementById("card-p1").innerHTML = `
+    <div class="fc-slot">1P</div>
+    <div class="fc-name">${f1.name}</div>
+    <div class="fc-type">${f1.type} ／ 固有：${f1.gimmick}</div>
+    <div class="fc-desc">${f1.desc}</div>`;
+
+  document.getElementById("card-p2").innerHTML = GAME.mode === "story"
+    ? `<div class="fc-slot">全五幕＋最終幕</div><div class="fc-name">活け造り黙示録</div><div class="fc-type">相手5匹と連戦</div><div class="fc-desc">負けた魚は3D舟盛りに。<br>時価が高騰するほど、親方は逃がさない。</div>`
+    : `<div class="fc-slot">${GAME.mode === "1p" ? "CPU" : "2P"}</div>
+       <div class="fc-name">${f2.name}</div>
+       <div class="fc-type">${f2.type} ／ 固有：${f2.gimmick}</div>
+       <div class="fc-desc">${f2.desc}</div>`;
+
+  const grid = document.getElementById("roster-grid");
+  grid.innerHTML = FISH_SPECS.map((sp, idx) => {
+    const is1 = idx === GAME.p1Choice;
+    const is2 = GAME.mode !== "story" && idx === GAME.p2Choice;
+    const cls = is1 && is2 ? "sel-both" : (is1 ? "sel-p1" : (is2 ? "sel-p2" : ""));
+    const mark = is1 && is2 ? "1P/2P" : (is1 ? "1P" : (is2 ? (GAME.mode === "1p" ? "CPU" : "2P") : ""));
+    return `<button class="roster-cell ${cls}" data-idx="${idx}">
+      <div class="rc-name">${sp.short}</div>
+      <div class="rc-tag">${sp.gimmick}</div>
+      <div class="rc-mark">${mark}</div>
+    </button>`;
+  }).join("");
+  grid.querySelectorAll(".roster-cell").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.idx);
+      if (GAME.mode === "story" || GAME.selectStep === 0) GAME.p1Choice = i;
+      else GAME.p2Choice = i;
+      refreshSelectUI();
+    });
+  });
+
+  const spWrap = document.getElementById("stage-picker");
+  spWrap.style.display = GAME.mode === "story" ? "none" : "flex";
+  spWrap.innerHTML = STAGES.map((st, idx) =>
+    `<button class="pill-btn ${idx === GAME.selectStageIdx ? "active" : ""}" data-sidx="${idx}">${st.name}</button>`
+  ).join("");
+  spWrap.querySelectorAll(".pill-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      GAME.selectStageIdx = Number(b.dataset.sidx);
+      applyStageVisuals(STAGES[GAME.selectStageIdx]);
+      refreshSelectUI();
+    });
+  });
+
+  const cpuLabels = ["CPU: 見習い", "CPU: 板前", "CPU: 親方"];
+  document.getElementById("btn-cpu-toggle").textContent = cpuLabels[Number(SETTINGS.cpu)];
+}
+
+function handleMenuKey(code) {
+  if (GAME.screen === "title") {
+    if (code === "ArrowUp" || code === "KeyW") {
+      GAME.titleIndex = (GAME.titleIndex - 1 + GAME.titleItems.length) % GAME.titleItems.length;
+      renderTitleMenu();
+    } else if (code === "ArrowDown" || code === "KeyS") {
+      GAME.titleIndex = (GAME.titleIndex + 1) % GAME.titleItems.length;
+      renderTitleMenu();
+    } else if (code === "Enter" || code === "Space") {
+      activateTitleItem();
+    }
+  } else if (GAME.screen === "select") {
+    if (code === "KeyA" || (GAME.mode !== "2p" && code === "ArrowLeft")) {
+      GAME.p1Choice = (GAME.p1Choice - 1 + FISH_SPECS.length) % FISH_SPECS.length;
+      refreshSelectUI();
+    } else if (code === "KeyD" || (GAME.mode !== "2p" && code === "ArrowRight")) {
+      GAME.p1Choice = (GAME.p1Choice + 1) % FISH_SPECS.length;
+      refreshSelectUI();
+    } else if (GAME.mode === "2p" && code === "ArrowLeft") {
+      GAME.p2Choice = (GAME.p2Choice - 1 + FISH_SPECS.length) % FISH_SPECS.length;
+      refreshSelectUI();
+    } else if (GAME.mode === "2p" && code === "ArrowRight") {
+      GAME.p2Choice = (GAME.p2Choice + 1) % FISH_SPECS.length;
+      refreshSelectUI();
+    } else if (code === "Enter") {
+      startFromSelect();
+    }
+  } else if (GAME.screen === "oshinagaki" && code === "Enter") {
+    document.getElementById("btn-oshi-go").click();
+  } else if (GAME.screen === "result" && code === "Enter") {
+    const p = document.querySelector("#res-btns .primary-btn"); if (p) p.click();
+  }
+}
+
+function startFromSelect() {
+  if (GAME.mode === "story") {
+    startStory(FISH_SPECS[GAME.p1Choice].id);
+  } else {
+    launchBattle(FISH_SPECS[GAME.p1Choice].id, FISH_SPECS[GAME.p2Choice].id, STAGES[GAME.selectStageIdx], GAME.mode === "1p");
+  }
+}
+
+function openPause() {
+  GAME.prevScreen = GAME.screen;
+  setScreen("pause");
+}
+function closePause() {
+  setScreen(GAME.prevScreen || "title");
+}
+function openSettings() {
+  GAME.prevScreen = GAME.screen;
+  document.getElementById("set-master").value = SETTINGS.master;
+  document.getElementById("set-se").value = SETTINGS.se;
+  document.getElementById("set-amb").value = SETTINGS.amb;
+  document.getElementById("set-cpu").value = SETTINGS.cpu;
+  document.getElementById("set-speed").value = SETTINGS.speed;
+  document.getElementById("set-shake").value = SETTINGS.shake;
+  setScreen("settings");
+}
+function openRecords() {
+  GAME.prevScreen = GAME.screen;
+  document.getElementById("records-grid").innerHTML = `
+    <div class="stat-box"><div class="stat-label">ストーリー最短時間</div><div class="stat-val">${RECORDS.bestClearSec === null ? "未達成" : RECORDS.bestClearSec + " 秒"}</div></div>
+    <div class="stat-box"><div class="stat-label">最高時価</div><div class="stat-val">¥${RECORDS.maxPrice.toLocaleString()}/kg</div></div>
+    <div class="stat-box"><div class="stat-label">さしみにされた回数</div><div class="stat-val">${RECORDS.sashimiSelf} 回</div></div>
+    <div class="stat-box"><div class="stat-label">さしみにした回数</div><div class="stat-val">${RECORDS.sashimiEnemy} 回</div></div>
+    <div class="stat-box"><div class="stat-label">リリース（出荷決着）</div><div class="stat-val">${RECORDS.releases} 回</div></div>
+    <div class="stat-box"><div class="stat-label">釣った最大サイズ</div><div class="stat-val">${RECORDS.maxCatchCm} cm</div></div>`;
+  document.getElementById("records-cleared").textContent =
+    "クリア済み魚種：" + (RECORDS.clearedFish.length ? RECORDS.clearedFish.map(id => FISH_MAP[id].name).join("・") : "なし");
+  setScreen("records");
+}
+function openReadme() {
+  GAME.prevScreen = GAME.screen;
+  const tb = document.getElementById("readme-fish-table");
+  tb.innerHTML = "<tr><th>魚種</th><th>タイプ・仕組み</th><th>必殺1</th><th>必殺2</th><th>生態奥義</th></tr>" +
+    FISH_SPECS.map(f => `<tr><td><b>${f.name}</b></td><td>${f.type}<br>${f.gimmick}</td><td>${f.sp1Name}</td><td>${f.sp2Name}</td><td>${f.ultName}</td></tr>`).join("");
+  setScreen("readme");
+}
+function closeSubModal() {
+  setScreen(GAME.prevScreen || "title");
+}
+
+// Button bindings
+document.getElementById("btn-select-back").onclick = returnToTitle;
+document.getElementById("btn-start-match").onclick = startFromSelect;
+document.getElementById("btn-cpu-toggle").onclick = () => {
+  SETTINGS.cpu = (Number(SETTINGS.cpu) + 1) % 3;
+  safeSave("goku_fishking_settings_v1", SETTINGS);
+  refreshSelectUI();
+};
+document.getElementById("btn-oshi-quit").onclick = returnToTitle;
+document.getElementById("btn-oshi-go").onclick = () => {
+  const act = GAME.story.actIndex;
+  launchBattle(GAME.story.heroId, GAME.story.opponents[act], STAGES[act], true);
+};
+document.getElementById("btn-epi-title").onclick = returnToTitle;
+document.getElementById("btn-pause-resume").onclick = closePause;
+document.getElementById("btn-pause-settings").onclick = openSettings;
+document.getElementById("btn-pause-readme").onclick = openReadme;
+document.getElementById("btn-pause-title").onclick = returnToTitle;
+document.getElementById("btn-settings-close").onclick = closeSubModal;
+document.getElementById("btn-records-close").onclick = closeSubModal;
+document.getElementById("btn-records-reset").onclick = () => {
+  RECORDS = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+  safeSave("goku_fishking_records_v1", RECORDS);
+  openRecords();
+};
+document.getElementById("btn-readme-open").onclick = openReadme;
+document.getElementById("btn-readme-close").onclick = closeSubModal;
+
+document.getElementById("btn-mute").onclick = () => {
+  AUDIO.resume();
+  SETTINGS.muted = !SETTINGS.muted;
+  document.getElementById("btn-mute").textContent = SETTINGS.muted ? "音: 切" : "音: 入";
+  safeSave("goku_fishking_settings_v1", SETTINGS);
+  AUDIO.applyVolumes();
+};
+
+document.getElementById("btn-shot").onclick = () => {
+  try {
+    renderer.render(scene, camera);
+    const dataUrl = canvas.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = `goku_fishking_${Date.now()}.png`;
+    a.click();
+  } catch (e) {}
+};
+
+["set-master", "set-se", "set-amb", "set-cpu", "set-speed", "set-shake"].forEach(id => {
+  ["input", "change"].forEach(ev => document.getElementById(id).addEventListener(ev, () => {
+    SETTINGS.master = Number(document.getElementById("set-master").value);
+    SETTINGS.se = Number(document.getElementById("set-se").value);
+    SETTINGS.amb = Number(document.getElementById("set-amb").value);
+    SETTINGS.cpu = Number(document.getElementById("set-cpu").value);
+    SETTINGS.speed = Number(document.getElementById("set-speed").value);
+    SETTINGS.shake = Number(document.getElementById("set-shake").value);
+    safeSave("goku_fishking_settings_v1", SETTINGS);
+    AUDIO.applyVolumes();
+  }));
+});
+
+// Click support for fishing mode casting/reeling
+canvas.addEventListener("pointerdown", () => {
+  AUDIO.resume();
+  if (GAME.screen === "fishing") {
+    justPressed["Space"] = true;
+  }
+});
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Boot!
+document.getElementById("btn-mute").textContent = SETTINGS.muted ? "音: 切" : "音: 入";
+returnToTitle();
+requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
